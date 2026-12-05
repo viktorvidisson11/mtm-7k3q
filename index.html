@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MTM</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1b1f24; --ink2: #5b6570; --muted: #8b95a1; --line: #e3e6ea;
+    --good: #1f8a4c; --bad: #c0392b; --accent: #0f6e6e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111417; --card: #1a1e23; --ink: #e8ebee; --ink2: #a9b2bc; --muted: #7d8791; --line: #2b3138;
+            --good: #3fbf74; --bad: #ef6a5a; --accent: #3fb6b0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 14px 8px;
+           border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  header h1 { font-size: 17px; margin: 0 8px 0 0; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--card); color: var(--ink2); padding: 6px 12px; font: inherit; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  select { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line);
+           background: var(--card); color: var(--ink); }
+  main { padding: 12px 14px 40px; max-width: 1100px; margin: 0 auto; }
+  .asof { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .kpi .l { color: var(--ink2); font-size: 12.5px; }
+  .kpi .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .kpi .s { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .card h2 { font-size: 15px; margin: 0 0 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .card h2 .seg { margin-left: auto; font-size: 13px; }
+  .card h2 .seg button { padding: 4px 9px; }
+  .chart { position: relative; height: 300px; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .tw { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { color: var(--ink2); font-weight: 600; cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--card); }
+  th:first-child, td:first-child, th.l, td.l { text-align: left; }
+  td .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .pos { color: var(--good); } .neg { color: var(--bad); }
+  tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink2); border-radius: 999px;
+          padding: 3px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .chip.on { border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+  .err { color: var(--bad); padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MTM</h1>
+  <div class="seg" id="kind"><button data-k="prod" class="on">Prod</button><button data-k="paper">Paper</button></div>
+  <select id="snap" aria-label="Skyndimynd"></select>
+</header>
+<main id="main">
+  <div class="asof" id="asof"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>P&amp;L eftir stefnu ($)
+      <span class="seg" id="part"><button data-p="samtals" class="on">Samtals</button><button data-p="óinnleyst">Óinnleyst</button><button data-p="innleyst">Innleyst</button></span>
+    </h2>
+    <div class="chart"><canvas id="c1"></canvas></div>
+    <div class="note">Samtals = innleyst + óinnleyst; sala færir P&amp;L úr óinnleystu í innleyst án stökks. Smelltu á heiti í skýringu til að fela/sýna.</div>
+  </div>
+
+  <div class="card">
+    <h2>% af fé bókar á móti SPY</h2>
+    <div class="chart"><canvas id="c2"></canvas></div>
+    <div class="note">(innleyst + óinnleyst) / fé bókar. SPY = ávöxtun frá fyrstu kaupum.</div>
+  </div>
+
+  <div class="card">
+    <h2>Stefnur</h2>
+    <div class="tw"><table id="tb"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Opnar stöður <span id="nopen" class="note"></span></h2>
+    <div class="filters" id="fo"></div>
+    <div class="tw"><table id="to"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Seldar stöður <span id="nsold" class="note"></span></h2>
+    <div class="filters" id="fs"></div>
+    <div class="tw"><table id="ts"></table></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const st = { kind: "prod", idx: null, snap: null, part: "samtals", fo: "Allar", fs: "Allar",
+             so: { k: "pnl", d: -1 }, ss: { k: "söludagur", d: -1 } };
+let c1, c2;
+
+const small = v => Math.abs(v) < 100;
+const money = (v, sm) => v == null ? "–" : (v >= 0 ? "+" : "−") + "$" +
+  Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: sm ? 2 : 0, maximumFractionDigits: sm ? 2 : 0 });
+const pct = (v, n = 2) => v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(n) + "%";
+const cls = v => v == null ? "" : v >= 0 ? "pos" : "neg";
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const slotName = { opnun: "eftir opnun", midjan: "um miðjan dag", lok: "eftir lokun" };
+
+async function load() {
+  try {
+    st.idx = await (await fetch("data/index.json", { cache: "no-store" })).json();
+  } catch (e) { $("main").innerHTML = '<div class="err">Gat ekki lesið data/index.json</div>'; return; }
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("k") && st.idx[h.get("k")]) st.kind = h.get("k");
+  fillSnaps(h.get("s"));
+}
+
+function fillSnaps(want) {
+  document.querySelectorAll("#kind button").forEach(b => b.classList.toggle("on", b.dataset.k === st.kind));
+  const lst = st.idx[st.kind] || [];
+  $("snap").innerHTML = lst.map(x => `<option value="${x.skrá}">${x.dagur} · ${slotName[x.gluggi] || x.gluggi}</option>`).join("");
+  if (want && lst.some(x => x.skrá === want)) $("snap").value = want;
+  openSnap();
+}
+
+async function openSnap() {
+  const f = $("snap").value;
+  if (!f) return;
+  location.hash = `k=${st.kind}&s=${f}`;
+  st.snap = await (await fetch(`data/${st.kind}/${f}`, { cache: "no-store" })).json();
+  render();
+}
+
+function render() {
+  const s = st.snap, T = s.stefnur.find(b => b.nafn === "Samtals"), sm = small(T.samtals) && small(T.innleyst);
+  $("asof").textContent = `${s.tegund === "prod" ? "Prod (raunfé)" : "Paper"} · verð til ${s.asof} NY · frá ${s.byrjun}`;
+  const kpi = (l, v, sub, c) => `<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${sub}</div></div>`;
+  $("kpis").innerHTML =
+    kpi("Samtals P&L", money(T.samtals, sm), T.fé ? pct(T.samtals / T.fé * 100) + " af fé" : "", cls(T.samtals)) +
+    kpi("Óinnleyst", money(T.óinnleyst, sm), `${T.opnar} opnar lotur`, cls(T.óinnleyst)) +
+    kpi("Innleyst", money(T.innleyst, sm), `${T.sölur} sölur${T.vinn != null ? ", " + Math.round(T.vinn * 100) + "% vinn." : ""}`, cls(T.innleyst)) +
+    kpi("SPY á sama fé", money(s.spy_sama_fé, sm), `${pct(s.spy_pct)} · kostn. $${Math.round(s.kostnaður).toLocaleString("en-US")}`, cls(s.spy_sama_fé));
+  drawCharts();
+  stratTable();
+  chips("fo", s.opnar, "fo", openTable);
+  chips("fs", s.seldar, "fs", soldTable);
+  openTable(); soldTable();
+}
+
+function dayTicks(t) {
+  const firsts = []; let prev = "";
+  t.forEach((x, i) => { const d = x.slice(0, 10); if (d !== prev) { firsts.push(i); prev = d; } });
+  const fit = Math.max(2, Math.floor(($("c1").parentElement.clientWidth - 60) / 42));   // ~42 px á merki
+  const step = Math.ceil(firsts.length / fit);
+  return { all: new Set(firsts), lab: new Set(firsts.filter((_, j) => (firsts.length - 1 - j) % step === 0)) };
+}
+
+function baseOpts(fmt, t) {
+  const ticks = dayTicks(t), grid = css("--line"), ink = css("--ink2");
+  return {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      legend: { position: "bottom", labels: { boxWidth: 10, boxHeight: 10, color: ink, font: { size: 11 } } },
+      tooltip: { itemSort: (a, b) => b.parsed.y - a.parsed.y,
+                 callbacks: { title: it => t[it[0].dataIndex] + " NY", label: c => ` ${c.dataset.label}: ${fmt(c.parsed.y)}` } }
+    },
+    scales: {
+      x: { grid: { color: c => ticks.all.has(c.index) ? grid : "transparent" },
+           ticks: { color: ink, autoSkip: false, maxRotation: 0, font: { size: 10 },
+                    callback: (v, i) => ticks.all.has(i) ? (ticks.lab.has(i) ? t[i].slice(5, 10) : "") : null } },
+      y: { grid: { color: grid }, ticks: { color: ink, callback: v => fmt(v) } }
+    },
+    elements: { point: { radius: 0, hoverRadius: 4 }, line: { tension: 0 } }
+  };
+}
+
+function drawCharts() {
+  const s = st.snap, f = s.ferlar, t = f.t, cur = f[st.part];
+  const sm = Object.values(cur).every(a => a.every(v => v == null || small(v)));
+  const col = Object.fromEntries(s.stefnur.map(b => [b.nafn, b.litur]));
+  const ds1 = s.stefnur.map(b => ({ label: b.nafn, data: cur[b.nafn], borderColor: b.litur, backgroundColor: b.litur,
+                                    borderWidth: b.nafn === "Samtals" ? 3 : 1.8 }));
+  c1 && c1.destroy();
+  c1 = new Chart($("c1"), { type: "line", data: { labels: t, datasets: ds1 }, options: baseOpts(v => money(v, sm), t) });
+  const ds2 = s.stefnur.filter(b => b.fé > 0).map(b => ({
+    label: b.nafn, data: f.samtals[b.nafn].map(v => v == null ? null : v / b.fé * 100),
+    borderColor: b.litur, backgroundColor: b.litur, borderWidth: b.nafn === "Samtals" ? 3 : 1.8 }));
+  ds2.push({ label: "SPY", data: f.spy_pct, borderColor: "#9aa5b1", backgroundColor: "#9aa5b1", borderWidth: 1.6, borderDash: [5, 4] });
+  c2 && c2.destroy();
+  c2 = new Chart($("c2"), { type: "line", data: { labels: t, datasets: ds2 }, options: baseOpts(v => pct(v), t) });
+}
+
+function stratTable() {
+  const s = st.snap, sm = s.stefnur.every(b => small(b.samtals));
+  const rows = s.stefnur.map(b => `<tr class="${b.nafn === "Samtals" ? "tot" : ""}">
+    <td><span class="dot" style="background:${b.litur}"></span>${b.nafn}</td>
+    <td class="${cls(b.samtals)}">${money(b.samtals, sm)}</td><td class="${cls(b.samtals)}">${b.fé ? pct(b.samtals / b.fé * 100) : "–"}</td>
+    <td class="${cls(b.óinnleyst)}">${money(b.óinnleyst, sm)}</td><td class="${cls(b.innleyst)}">${money(b.innleyst, sm)}</td>
+    <td>${b.opnar}</td><td>${b.sölur}</td><td>${b.vinn == null ? "–" : Math.round(b.vinn * 100) + "%"}</td></tr>`).join("");
+  $("tb").innerHTML = `<thead><tr><th>Stefna</th><th>Samtals</th><th>% af fé</th><th>Óinnleyst</th><th>Innleyst</th>
+    <th>Opnar</th><th>Sölur</th><th>Vinn.</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function chips(el, rows, key, fn) {
+  const names = ["Allar", ...st.snap.stefnur.map(b => b.nafn).filter(n => n !== "Samtals" && rows.some(r => r.bók === n))];
+  if (!names.includes(st[key])) st[key] = "Allar";
+  $(el).innerHTML = names.map(n => `<button class="chip ${n === st[key] ? "on" : ""}" data-n="${n}">${n}</button>`).join("");
+  $(el).onclick = e => { const n = e.target.dataset.n; if (!n) return; st[key] = n; chips(el, rows, key, fn); fn(); };
+}
+
+function sortRows(rows, so) {
+  return [...rows].sort((a, b) => {
+    const x = a[so.k], y = b[so.k];
+    return (x == null) - (y == null) || (x < y ? -1 : x > y ? 1 : 0) * so.d;
+  });
+}
+
+function table(el, rows, cols, so, redraw) {
+  const col = Object.fromEntries(st.snap.stefnur.map(b => [b.nafn, b.litur]));
+  const sm = rows.every(r => small(r.pnl ?? 0));
+  const head = cols.map(c => `<th data-k="${c.k}" class="${c.l ? "l" : ""}">${c.h}${so.k === c.k ? (so.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("");
+  const cell = (c, r) => {
+    const v = r[c.k];
+    if (c.k === "bók") return `<td class="l"><span class="dot" style="background:${col[v] || "#888"}"></span>${v}</td>`;
+    if (c.k === "pnl") return `<td class="${cls(v)}">${money(v, sm)}</td>`;
+    if (c.k === "pct") return `<td class="${cls(v)}">${pct(v)}</td>`;
+    if (typeof v === "number") return `<td>${v.toLocaleString("en-US", { maximumFractionDigits: c.k === "magn" ? 4 : 2, minimumFractionDigits: c.k === "magn" ? 0 : 2 })}</td>`;
+    return `<td class="${c.l ? "l" : ""}">${v ?? ""}</td>`;
+  };
+  const tot = rows.reduce((a, r) => a + (r.pnl || 0), 0);
+  $(el).innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => cell(c, r)).join("")}</tr>`).join("")}
+    <tr class="tot"><td class="l">Samtals (${rows.length})</td>${cols.slice(1).map(c => c.k === "pnl" ? `<td class="${cls(tot)}">${money(tot, sm)}</td>` : "<td></td>").join("")}</tr></tbody>`;
+  $(el).querySelector("thead").onclick = e => {
+    const k = e.target.closest("th")?.dataset.k; if (!k) return;
+    so.d = so.k === k ? -so.d : (k === "bók" || k === "bréf" ? 1 : -1); so.k = k; redraw();
+  };
+}
+
+function openTable() {
+  const rows = st.snap.opnar.filter(r => st.fo === "Allar" || r.bók === st.fo);
+  $("nopen").textContent = `(${rows.length})`;
+  table("to", sortRows(rows, st.so), [
+    { k: "bók", h: "Stefna", l: 1 }, { k: "bréf", h: "Bréf", l: 1 }, { k: "pnl", h: "P&L" }, { k: "pct", h: "%" },
+    { k: "kaupdagur", h: "Keypt", l: 1 }, { k: "magn", h: "Magn" }, { k: "kaupverð", h: "Kaupverð" }, { k: "síðast", h: "Síðast" }],
+    st.so, openTable);
+}
+
+function soldTable() {
+  const rows = st.snap.seldar.filter(r => st.fs === "Allar" || r.bók === st.fs);
+  $("nsold").textContent = `(${rows.length})`;
+  table("ts", sortRows(rows, st.ss), [
+    { k: "bók", h: "Stefna", l: 1 }, { k: "bréf", h: "Bréf", l: 1 }, { k: "pnl", h: "P&L" }, { k: "pct", h: "%" },
+    { k: "söludagur", h: "Selt", l: 1 }, { k: "kaupdagur", h: "Keypt", l: 1 }, { k: "magn", h: "Magn" },
+    { k: "kaupverð", h: "Kaupverð" }, { k: "söluverð", h: "Söluverð" }, { k: "útganga", h: "Útganga", l: 1 }],
+    st.ss, soldTable);
+}
+
+$("kind").onclick = e => { const k = e.target.dataset.k; if (!k || k === st.kind) return; st.kind = k; fillSnaps(); };
+$("snap").onchange = openSnap;
+$("part").onclick = e => { const p = e.target.dataset.p; if (!p) return; st.part = p;
+  document.querySelectorAll("#part button").forEach(b => b.classList.toggle("on", b.dataset.p === p)); drawCharts(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => st.snap && render());
+load();
+</script>
+</body>
+</html>
