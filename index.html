@@ -52,6 +52,16 @@
           padding: 3px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
   .chip.on { border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
   .err { color: var(--bad); padding: 20px; }
+  .cks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .ck { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px;
+        padding: 4px 10px 4px 8px; font-size: 13px; cursor: pointer; color: var(--ink2); background: var(--card); }
+  .ck input { margin: 0; accent-color: var(--accent); }
+  .ck.on { color: var(--ink); border-color: var(--accent); }
+  .ck .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .lnk { border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; padding: 2px 4px; }
+  .empty { color: var(--muted); padding: 24px 4px; text-align: center; }
+  td.ref { color: var(--ink2); }
 </style>
 </head>
 <body>
@@ -63,6 +73,15 @@
 <main id="main">
   <div class="asof" id="asof"></div>
   <div class="kpis" id="kpis"></div>
+
+  <div class="card" id="cmp">
+    <h2>Samanburður
+      <span class="seg" id="cpart"><button data-p="samtals" class="on">Samtals</button><button data-p="óinnleyst">Óinnleyst</button><button data-p="innleyst">Innleyst</button></span>
+    </h2>
+    <div class="row"><button class="lnk" id="call">Haka í allar</button><button class="lnk" id="cnone">Hreinsa</button></div>
+    <div class="cks" id="cks"></div>
+    <div id="cbody"></div>
+  </div>
 
   <div class="card">
     <h2>P&amp;L eftir stefnu ($)
@@ -143,6 +162,7 @@ function render() {
     kpi("Óinnleyst", money(T.óinnleyst, sm), `${T.opnar} opnar lotur`, cls(T.óinnleyst)) +
     kpi("Innleyst", money(T.innleyst, sm), `${T.sölur} sölur${T.vinn != null ? ", " + Math.round(T.vinn * 100) + "% vinn." : ""}`, cls(T.innleyst)) +
     kpi("SPY á sama fé", money(s.spy_sama_fé, sm), `${pct(s.spy_pct)} · kostn. $${Math.round(s.kostnaður).toLocaleString("en-US")}`, cls(s.spy_sama_fé));
+  compare();
   drawCharts();
   stratTable();
   chips("fo", s.opnar, "fo", openTable);
@@ -150,16 +170,16 @@ function render() {
   openTable(); soldTable();
 }
 
-function dayTicks(t) {
+function dayTicks(t, cid = "c1") {
   const firsts = []; let prev = "";
   t.forEach((x, i) => { const d = x.slice(0, 10); if (d !== prev) { firsts.push(i); prev = d; } });
-  const fit = Math.max(2, Math.floor(($("c1").parentElement.clientWidth - 60) / 42));   // ~42 px á merki
+  const fit = Math.max(2, Math.floor(($(cid).parentElement.clientWidth - 60) / 42));   // ~42 px á merki
   const step = Math.ceil(firsts.length / fit);
   return { all: new Set(firsts), lab: new Set(firsts.filter((_, j) => (firsts.length - 1 - j) % step === 0)) };
 }
 
-function baseOpts(fmt, t) {
-  const ticks = dayTicks(t), grid = css("--line"), ink = css("--ink2");
+function baseOpts(fmt, t, cid) {
+  const ticks = dayTicks(t, cid), grid = css("--line"), ink = css("--ink2");
   return {
     responsive: true, maintainAspectRatio: false, animation: false,
     interaction: { mode: "index", intersect: false },
@@ -258,6 +278,61 @@ function soldTable() {
     { k: "kaupverð", h: "Kaupverð" }, { k: "söluverð", h: "Söluverð" }, { k: "útganga", h: "Útganga", l: 1 }],
     st.ss, soldTable);
 }
+
+// ---------- samanburður (Viktor 2026-12-06) ----------
+st.cpart = "samtals";
+let c3;
+const selKey = () => "mtm_cmp_" + st.kind;
+const getSel = () => new Set(JSON.parse(localStorage.getItem(selKey()) || "[]"));
+const setSel = s => localStorage.setItem(selKey(), JSON.stringify([...s]));
+
+function cmpChecks() {
+  const sel = getSel();
+  $("cks").innerHTML = st.snap.stefnur.map(b => `<label class="ck ${sel.has(b.nafn) ? "on" : ""}">
+    <input type="checkbox" data-n="${b.nafn}" ${sel.has(b.nafn) ? "checked" : ""}><span class="dot" style="background:${b.litur}"></span>${b.nafn}</label>`).join("");
+}
+
+function compare() {
+  const s = st.snap, f = s.ferlar, t = f.t, sel = getSel();
+  const B = s.stefnur.filter(b => sel.has(b.nafn) && b.fé > 0);
+  cmpChecks();
+  c3 && (c3.destroy(), c3 = null);
+  if (!B.length) { $("cbody").innerHTML = '<div class="empty">Hakaðu í eina eða fleiri stefnur til að bera saman.</div>'; return; }
+  const d0 = B.map(b => b.byrjun).sort().pop();                     // síðasta stefnan sem byrjaði
+  let i0 = t.findIndex(x => x.slice(0, 10) >= d0); if (i0 < 0) i0 = t.length - 1;
+  // núllpunktur: síðasti klukkutími DAGINN ÁÐUR en síðasta stefnan byrjaði (svo fyrsti dagur hennar telst með)
+  const base = Math.max(0, i0 - 1);
+  const cur = f[st.cpart], lab = t.slice(base);
+  const rel = (arr, cap) => arr.slice(base).map(v => v == null || arr[base] == null ? null : (v - arr[base]) / cap * 100);
+  const ret = arr => arr.slice(base).map(v => v == null ? null : (v / arr[base] - 1) * 100);
+  const spy = ret(f.spy_tr), bond = ret(f.bond_tr);
+  const ds = B.map(b => ({ label: b.nafn, data: rel(cur[b.nafn], b.fé), borderColor: b.litur, backgroundColor: b.litur,
+                           borderWidth: b.nafn === "Samtals" ? 3 : 2 }));
+  ds.push({ label: "SPY", data: spy, borderColor: "#9aa5b1", backgroundColor: "#9aa5b1", borderWidth: 1.6, borderDash: [5, 4] });
+  ds.push({ label: `2 ára ríkisbréf (${s.bond})`, data: bond, borderColor: "#c9a227", backgroundColor: "#c9a227", borderWidth: 1.6, borderDash: [2, 3] });
+  const last = a => a[a.length - 1];
+  const sm = B.every(b => small(cur[b.nafn][t.length - 1] - (cur[b.nafn][base] ?? 0)));
+  const dd = a => { let pk = -Infinity, m = 0; a.forEach(v => { if (v == null) return; pk = Math.max(pk, v); m = Math.min(m, v - pk); }); return m; };
+  const rows = B.map(b => { const r = rel(cur[b.nafn], b.fé), dl = cur[b.nafn][t.length - 1] - (cur[b.nafn][base] ?? 0);
+    return { n: b.nafn, c: b.litur, usd: dl, p: last(r), dd: dd(r), ex: last(r) - last(spy) }; })
+    .sort((a, b) => b.p - a.p);
+  const partName = { samtals: "samtals", óinnleyst: "óinnleyst", innleyst: "innleyst" }[st.cpart];
+  $("cbody").innerHTML = `<div class="note" style="margin:0 0 6px">Allt byrjar á 0 við lokun ${t[base].slice(0, 10)} (dagurinn áður en síðasta valda stefnan byrjaði, ${d0}) · ${partName} P&amp;L í % af fé bókar · SPY og ${s.bond} með arði/vöxtum.</div>
+    <div class="tw"><table><thead><tr><th>Stefna</th><th>$</th><th>% af fé</th><th>Umfram SPY</th><th>Mesta lækkun</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><span class="dot" style="background:${r.c}"></span>${r.n}</td><td class="${cls(r.usd)}">${money(r.usd, sm)}</td>
+      <td class="${cls(r.p)}">${pct(r.p)}</td><td class="${cls(r.ex)}">${pct(r.ex)}</td><td class="${cls(r.dd)}">${r.dd ? pct(r.dd) : "0.00%"}</td></tr>`).join("")}
+    <tr class="tot"><td class="ref"><span class="dot" style="background:#9aa5b1"></span>SPY</td><td></td><td class="${cls(last(spy))}">${pct(last(spy))}</td><td></td><td class="${cls(dd(spy))}">${pct(dd(spy))}</td></tr>
+    <tr><td class="ref"><span class="dot" style="background:#c9a227"></span>2 ára ríkisbréf</td><td></td><td class="${cls(last(bond))}">${pct(last(bond))}</td><td class="${cls(last(bond) - last(spy))}">${pct(last(bond) - last(spy))}</td><td class="${cls(dd(bond))}">${pct(dd(bond))}</td></tr>
+    </tbody></table></div><div class="chart" style="margin-top:10px"><canvas id="c3"></canvas></div>`;
+  c3 = new Chart($("c3"), { type: "line", data: { labels: lab, datasets: ds }, options: baseOpts(v => pct(v), lab, "c3") });
+}
+
+$("cks").onchange = e => { const n = e.target.dataset.n; if (!n) return; const sel = getSel();
+  e.target.checked ? sel.add(n) : sel.delete(n); setSel(sel); compare(); };
+$("call").onclick = () => { setSel(new Set(st.snap.stefnur.map(b => b.nafn).filter(n => n !== "Samtals"))); compare(); };
+$("cnone").onclick = () => { setSel(new Set()); compare(); };
+$("cpart").onclick = e => { const p = e.target.dataset.p; if (!p) return; st.cpart = p;
+  document.querySelectorAll("#cpart button").forEach(b => b.classList.toggle("on", b.dataset.p === p)); compare(); };
 
 $("kind").onclick = e => { const k = e.target.dataset.k; if (!k || k === st.kind) return; st.kind = k; fillSnaps(); };
 $("snap").onchange = openSnap;
