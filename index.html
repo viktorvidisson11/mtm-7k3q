@@ -171,9 +171,13 @@ function newsFor(chart) {
   const t = chart.data.labels, first = {};
   t.forEach((x, i) => { const d = x.slice(0, 10); if (!(d in first)) first[d] = i; });
   let ev = news.filter(e => e.dagur in first && e.mikilvægi >= minImp());
-  const max = Math.max(3, Math.floor(chart.chartArea.width / 34));          // aldrei þéttara en ~34 px
-  if (ev.length > max) ev = [...ev].sort((a, b) => b.mikilvægi - a.mikilvægi || Math.abs(b.spy || 0) - Math.abs(a.spy || 0)).slice(0, max);
-  return ev.sort((a, b) => a.mikilvægi - b.mikilvægi).map(e => ({ e, i: first[e.dagur] }));   // mikilvægust teiknuð efst
+  // Sleppa merki aðeins ef það skarast við mikilvægara merki (< 11 px á milli) -- áður hámarksfjöldi sem felldi öll ● í síma
+  const x = chart.scales.x, keep = [];
+  for (const e of [...ev].sort((a, b) => b.mikilvægi - a.mikilvægi || Math.abs(b.spy || 0) - Math.abs(a.spy || 0))) {
+    const px = x.getPixelForValue(first[e.dagur]);
+    if (keep.every(k => Math.abs(k.px - px) >= 11)) keep.push({ e, i: first[e.dagur], px });
+  }
+  return keep.sort((a, b) => a.e.mikilvægi - b.e.mikilvægi);   // mikilvægust teiknuð efst
 }
 Chart.register({
   id: "news",
