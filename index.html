@@ -136,9 +136,12 @@
       <div class="sbar" style="margin-top:8px">
         <input type="search" id="bq" placeholder="Leita að bréfi…" autocapitalize="characters">
         <select id="bsort" aria-label="Röðun">
-          <option value="nyjast">Nýjustu viðskipti</option><option value="mest">Mesti hagnaður</option>
-          <option value="minnst">Mesta tap</option><option value="flestar">Flestar stefnur</option><option value="abc">A–Ö</option>
+          <option value="nyjast">Nýjustu viðskipti</option>
+          <option value="mest">Mesti hagnaður $</option><option value="minnst">Mesta tap $</option>
+          <option value="mestp">Mesti hagnaður %</option><option value="minnstp">Mesta tap %</option>
+          <option value="flestar">Flestar stefnur</option><option value="abc">A–Ö</option>
         </select>
+        <span class="seg" id="bunit"><button data-u="usd" class="on">$</button><button data-u="pct">%</button></span>
         <select id="bstat" aria-label="Staða"><option value="">Allar</option><option value="opin">Með opna stöðu</option><option value="seld">Aðeins seldar</option></select>
       </div>
       <div class="note" id="bnote"></div>
@@ -415,32 +418,40 @@ async function stocks() {
   const by = lotsByTicker(), q = $("bq").value.trim().toUpperCase(), stat = $("bstat").value;
   let rows = Object.entries(by).map(([tk, ls]) => {
     const vis = ls.filter(l => sel.has(l.bók));
-    const pnl = vis.reduce((a, l) => a + (l.pnl || 0), 0);
+    const pnl = vis.reduce((a, l) => a + (l.pnl || 0), 0), cost = vis.reduce((a, l) => a + l.kaupverð * l.magn, 0);
     const last = vis.reduce((a, l) => [l.söludagur || "", l.kaupdagur || ""].reduce((m, d) => d > m ? d : m, a), "");
-    return { tk, ls, vis, pnl, last, nb: new Set(vis.map(l => l.bók)).size, opin: vis.some(l => l.opin) };
+    return { tk, ls, vis, pnl, cost, pc: cost ? pnl / cost * 100 : 0, last, nb: new Set(vis.map(l => l.bók)).size, opin: vis.some(l => l.opin) };
   }).filter(r => r.vis.length && (!q || r.tk.includes(q)) && (stat !== "opin" || r.opin) && (stat !== "seld" || !r.opin));
   const so = $("bsort").value;
   rows.sort(so === "mest" ? (a, b) => b.pnl - a.pnl : so === "minnst" ? (a, b) => a.pnl - b.pnl
+          : so === "mestp" ? (a, b) => b.pc - a.pc : so === "minnstp" ? (a, b) => a.pc - b.pc
           : so === "flestar" ? (a, b) => b.nb - a.nb || b.last.localeCompare(a.last) : so === "abc" ? (a, b) => a.tk.localeCompare(b.tk)
           : (a, b) => b.last.localeCompare(a.last) || a.tk.localeCompare(b.tk));
   const sm = rows.every(r => small(r.pnl));
-  $("bnote").textContent = `${rows.length} bréf · P&L samtals valinna stefna ${money(rows.reduce((a, r) => a + r.pnl, 0), sm)} · ` +
+  // $ eða % (P&L / kaupkostnaður lotanna sem talið er)
+  const U = (v, c) => st.bunit === "pct" ? (c ? pct(v / c * 100) : "–") : money(v, sm);
+  const totP = rows.reduce((a, r) => a + r.pnl, 0), totC = rows.reduce((a, r) => a + r.cost, 0);
+  $("bnote").textContent = `${rows.length} bréf · P&L samtals valinna stefna ${money(totP, sm)} (${totC ? pct(totP / totC * 100) : "–"} af kaupverði) · ` +
     "▲ kaup (opnun), ▼ sala (raunverð; tími innan dags áætlaður), hringur = opin staða. Gröfin teiknast þegar þú skrunar að þeim.";
   stkCharts.forEach(c => c.destroy()); stkCharts = [];
   stkObs?.disconnect();
   stkObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { stkObs.unobserve(e.target); drawStock(e.target); } }), { rootMargin: "300px" });
   $("blist").innerHTML = rows.map(r => {
     const per = {};
-    for (const l of r.vis) { const p = per[l.bók] ??= { opin: 0, seld: 0, ó: 0, i: 0 }; if (l.opin) { p.opin++; p.ó += l.pnl || 0; } else { p.seld++; p.i += l.pnl || 0; } }
-    const tr = Object.entries(per).sort((a, b) => (b[1].ó + b[1].i) - (a[1].ó + a[1].i)).map(([n, p]) =>
+    for (const l of r.vis) {
+      const p = per[l.bók] ??= { opin: 0, seld: 0, ó: 0, i: 0, kó: 0, ki: 0 }, k = l.kaupverð * l.magn;
+      if (l.opin) { p.opin++; p.ó += l.pnl || 0; p.kó += k; } else { p.seld++; p.i += l.pnl || 0; p.ki += k; }
+    }
+    const val = p => st.bunit === "pct" ? (p.kó + p.ki ? (p.ó + p.i) / (p.kó + p.ki) : 0) : p.ó + p.i;
+    const tr = Object.entries(per).sort((a, b) => val(b[1]) - val(a[1])).map(([n, p]) =>
       `<tr><td><span class="dot" style="background:${col[n]}"></span>${n}<div class="lots">${p.opin ? p.opin + " opin" : ""}${p.opin && p.seld ? " · " : ""}${p.seld ? p.seld + " seld" : ""}</div></td>` +
-      `<td class="${cls(p.ó)}">${p.opin ? money(p.ó, sm) : "–"}</td><td class="${cls(p.i)}">${p.seld ? money(p.i, sm) : "–"}</td><td class="${cls(p.ó + p.i)}"><b>${money(p.ó + p.i, sm)}</b></td></tr>`).join("");
-    const nb = Object.keys(per).length;
-    return `<div class="card stk"><h2><span>${r.tk}</span><span class="tot ${cls(r.pnl)}">${money(r.pnl, sm)}</span></h2>` +
+      `<td class="${cls(p.ó)}">${p.opin ? U(p.ó, p.kó) : "–"}</td><td class="${cls(p.i)}">${p.seld ? U(p.i, p.ki) : "–"}</td><td class="${cls(p.ó + p.i)}"><b>${U(p.ó + p.i, p.kó + p.ki)}</b></td></tr>`).join("");
+    const nb = Object.keys(per).length, S = Object.values(per).reduce((a, p) => ({ ó: a.ó + p.ó, i: a.i + p.i, kó: a.kó + p.kó, ki: a.ki + p.ki }), { ó: 0, i: 0, kó: 0, ki: 0 });
+    return `<div class="card stk"><h2><span>${r.tk}</span><span class="tot ${cls(r.pnl)}">${U(r.pnl, r.cost)}</span></h2>` +
       `<div class="chart"><canvas data-tk="${r.tk}"></canvas></div>` +
       `<div class="tw"><table><thead><tr><th>Stefna</th><th>Óinnleyst</th><th>Innleyst</th><th>Samtals</th></tr></thead><tbody>${tr}` +
-      (nb > 1 ? `<tr class="tot"><td>Samtals</td><td class="${cls(Object.values(per).reduce((a, p) => a + p.ó, 0))}">${money(Object.values(per).reduce((a, p) => a + p.ó, 0), sm)}</td>` +
-        `<td class="${cls(Object.values(per).reduce((a, p) => a + p.i, 0))}">${money(Object.values(per).reduce((a, p) => a + p.i, 0), sm)}</td><td class="${cls(r.pnl)}"><b>${money(r.pnl, sm)}</b></td></tr>` : "") +
+      (nb > 1 ? `<tr class="tot"><td>Samtals</td><td class="${cls(S.ó)}">${S.kó ? U(S.ó, S.kó) : "–"}</td>` +
+        `<td class="${cls(S.i)}">${S.ki ? U(S.i, S.ki) : "–"}</td><td class="${cls(r.pnl)}"><b>${U(r.pnl, r.cost)}</b></td></tr>` : "") +
       `</tbody></table></div></div>`;
   }).join("") || '<div class="empty">Ekkert bréf passar við valið.</div>';
   $("blist").querySelectorAll("canvas").forEach(c => stkObs.observe(c));
@@ -493,6 +504,14 @@ $("bcks").onchange = e => { const n = e.target.dataset.n; if (!n) return; const 
   e.target.checked ? v.add(n) : v.delete(n); localStorage.setItem(bSelKey(), JSON.stringify([...v])); stocks(); };
 $("ball").onclick = () => { localStorage.removeItem(bSelKey()); stocks(); };
 $("bnone").onclick = () => { localStorage.setItem(bSelKey(), "[]"); stocks(); };
+st.bunit = localStorage.getItem("mtm_bunit") || "usd";
+const setBunit = () => document.querySelectorAll("#bunit button").forEach(b => b.classList.toggle("on", b.dataset.u === st.bunit));
+setBunit();
+$("bunit").onclick = e => { const u = e.target.dataset.u; if (!u) return; st.bunit = u; localStorage.setItem("mtm_bunit", u); setBunit();
+  const so = $("bsort");                                      // röðun fylgir einingu ef raðað er eftir hagnaði/tapi
+  if (u === "pct" && (so.value === "mest" || so.value === "minnst")) so.value += "p";
+  if (u === "usd" && (so.value === "mestp" || so.value === "minnstp")) so.value = so.value.slice(0, -1);
+  stocks(); };
 $("bq").oninput = () => stocks(); $("bsort").onchange = () => stocks(); $("bstat").onchange = () => stocks();
 
 function dayTicks(t, cid = "c1", lo = 0, hi = t.length - 1) {
