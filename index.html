@@ -30,6 +30,15 @@
              box-shadow: 0 4px 18px rgba(0,0,0,.25); }
   .newspop b { display: block; margin-bottom: 3px; }
   .newspop .m { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .newspop { max-height: calc(100% - 44px); overflow-y: auto; }
+  .newspop .more { margin-top: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink2);
+                   border-radius: 7px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .newspop .det { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .newspop .det h4 { margin: 8px 0 3px; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .newspop .det ul { margin: 0; padding-left: 18px; }
+  .newspop .det table { border-collapse: collapse; font-size: 12px; }
+  .newspop .det td { padding: 1px 10px 1px 0; }
+  .newspop a { color: var(--accent); }
   .newspop .x { position: absolute; top: 4px; right: 8px; border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
   .rf.spin { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -91,7 +100,7 @@
   <div class="asof" id="asof"></div>
   <div class="kpis" id="kpis"></div>
 
-  <div class="note" style="margin:-4px 0 10px">◆ á gröfum = dagur sem hreyfði markaðinn (Fed, 2 ára krafa ±10 pt, SPY ±1,5%) – smelltu á tígulinn.</div>
+  <div class="note" style="margin:-4px 0 10px">Fréttamerki á gröfum: ◆ stig 1 (vaxtabreyting, SPY ±2,5%, 2 ára ±15 pt) · ▲ stig 2 (Fed-fundir, SPY ±1,5%, 2 ára ±10 pt) · ● stig 3 (SPY ±1%, 2 ára ±6 pt). Smelltu á merki; takkinn efst velur stig.</div>
 
   <div class="card" id="cmp">
     <h2>Samanburður
@@ -149,8 +158,11 @@ const slotName = { opnun: "eftir opnun", midjan: "um miðjan dag", lok: "eftir l
 
 // ---------- fréttamerki (Viktor 2026-12-06): aðeins dagar sem hreyfðu markaðinn; research/mtm_events.py ----------
 let news = [];
-const NEWS_MODES = { top: "Fréttir: helstu", all: "Fréttir: allar", off: "Fréttir: af" };
-st.newsMode = localStorage.getItem("mtm_news") || "top";
+// stig 1 = mikilvægi 3 (◆), stig 2 = +mikilvægi 2 (▲), stig 3 = +mikilvægi 1 (●); sjálfgefið stig 1
+const NEWS_MODES = { "1": "Fréttir: stig 1", "2": "Fréttir: stig 2", "3": "Fréttir: stig 3", off: "Fréttir: af" };
+st.newsMode = ({ top: "1", all: "3" })[localStorage.getItem("mtm_news")] || localStorage.getItem("mtm_news") || "1";
+if (!(st.newsMode in NEWS_MODES)) st.newsMode = "1";
+const minImp = () => 4 - +st.newsMode;
 async function loadNews() {
   try { news = await (await fetch("data/events.json?t=" + Date.now(), { cache: "no-store" })).json(); } catch (e) { news = []; }
 }
@@ -158,25 +170,28 @@ function newsFor(chart) {
   if (st.newsMode === "off" || !news.length) return [];
   const t = chart.data.labels, first = {};
   t.forEach((x, i) => { const d = x.slice(0, 10); if (!(d in first)) first[d] = i; });
-  let ev = news.filter(e => e.dagur in first && (st.newsMode === "all" || e.mikilvægi >= 3));
+  let ev = news.filter(e => e.dagur in first && e.mikilvægi >= minImp());
   const max = Math.max(3, Math.floor(chart.chartArea.width / 34));          // aldrei þéttara en ~34 px
   if (ev.length > max) ev = [...ev].sort((a, b) => b.mikilvægi - a.mikilvægi || Math.abs(b.spy || 0) - Math.abs(a.spy || 0)).slice(0, max);
-  return ev.map(e => ({ e, i: first[e.dagur] }));
+  return ev.sort((a, b) => a.mikilvægi - b.mikilvægi).map(e => ({ e, i: first[e.dagur] }));   // mikilvægust teiknuð efst
 }
 Chart.register({
   id: "news",
   afterDatasetsDraw(chart) {
     const { ctx, chartArea: a, scales: { x } } = chart, hit = [];
     for (const { e, i } of newsFor(chart)) {
-      const px = x.getPixelForValue(i), y = a.bottom - 7, r = e.mikilvægi >= 3 ? 5.5 : 4.5;
+      const px = x.getPixelForValue(i), y = a.bottom - 7, lvl = e.mikilvægi;
       ctx.save();
-      ctx.strokeStyle = css("--muted"); ctx.globalAlpha = .35; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+      ctx.strokeStyle = css("--muted"); ctx.globalAlpha = lvl >= 3 ? .4 : lvl === 2 ? .28 : .18; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
       ctx.globalAlpha = 1; ctx.setLineDash([]);
       ctx.fillStyle = e.spy == null ? css("--ink2") : e.spy >= 0 ? css("--good") : css("--bad");
       ctx.strokeStyle = css("--card"); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(px, y - r); ctx.lineTo(px + r, y); ctx.lineTo(px, y + r); ctx.lineTo(px - r, y); ctx.closePath();
-      ctx.fill(); ctx.stroke(); ctx.restore();
+      ctx.beginPath();
+      if (lvl >= 3) { const r = 6; ctx.moveTo(px, y - r); ctx.lineTo(px + r, y); ctx.lineTo(px, y + r); ctx.lineTo(px - r, y); }
+      else if (lvl === 2) { const r = 5.5; ctx.moveTo(px, y - r); ctx.lineTo(px + r, y + r * .7); ctx.lineTo(px - r, y + r * .7); }
+      else ctx.arc(px, y, 3.8, 0, 2 * Math.PI);
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       hit.push({ px, y, e });
     }
     chart.$news = hit;
@@ -192,11 +207,47 @@ Chart.register({
     const e = h.e, d = document.createElement("div");
     d.className = "newspop";
     const m = [e.spy != null ? `SPY ${pct(e.spy, 1)}` : "", e.d2y != null ? `2 ára ${e.d2y > 0 ? "+" : "−"}${Math.abs(e.d2y)} pt` : ""].filter(Boolean).join(" · ");
-    d.innerHTML = `<button class="x" aria-label="Loka">×</button><b>${e.dagur} · ${e.titill}</b>${m ? `<div class="m">${m}</div>` : ""}${e.texti}`;
+    const icon = e.mikilvægi >= 3 ? "◆" : e.mikilvægi === 2 ? "▲" : "●", stig = 4 - Math.max(1, e.mikilvægi);
+    d.innerHTML = `<button class="x" aria-label="Loka">×</button><b>${icon} ${e.dagur} · ${e.titill}</b>` +
+      `${m ? `<div class="m">${m} · stig ${stig}</div>` : `<div class="m">stig ${stig}</div>`}${e.texti}` +
+      `<div><button class="more">Sjá nánar ▾</button></div><div class="det" hidden>${newsDetail(chart, e)}</div>`;
     d.querySelector(".x").onclick = () => d.remove();
+    d.querySelector(".more").onclick = b => {
+      const det = d.querySelector(".det"); det.hidden = !det.hidden;
+      b.target.textContent = det.hidden ? "Sjá nánar ▾" : "Minna ▴";
+    };
     box.appendChild(d);
   }
 });
+// "Sjá nánar": skýring, sundurliðun, markaður (SPY, 2 ára krafa fyrir/eftir), áhrif á ferlana í þessu grafi, heimildir
+function newsDetail(chart, e) {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let h = "";
+  if (e.nánar) h += `<h4>Skýring</h4><div>${esc(e.nánar)}</div>`;
+  if (e.hlutar && e.hlutar.length > 1 || (e.hlutar && e.hlutar.length && e.nánar)) h += `<h4>Hvað gerðist</h4><ul>${e.hlutar.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const mk = [];
+  if (e.spy != null) mk.push(`<tr><td>SPY dagurinn</td><td class="${cls(e.spy)}">${pct(e.spy, 2)}</td></tr>`);
+  if (e.y2) mk.push(`<tr><td>2 ára krafa</td><td>${e.y2[0].toFixed(2)}% → ${e.y2[1].toFixed(2)}% (${e.d2y > 0 ? "+" : e.d2y < 0 ? "−" : ""}${Math.abs(e.d2y)} pt)</td></tr>`);
+  // breyting hvers ferils í grafinu yfir daginn: síðasti punktur dagsins − síðasti punktur dagsins á undan
+  const t = chart.data.labels, idx = t.map((x, i) => [x.slice(0, 10), i]);
+  const inDay = idx.filter(([d]) => d === e.dagur).map(([, i]) => i), prev = idx.filter(([d]) => d < e.dagur).map(([, i]) => i);
+  if (inDay.length && prev.length) {
+    const i1 = inDay[inDay.length - 1], i0 = prev[prev.length - 1];
+    const fmt = chart.options.scales.y.ticks.callback;          // sama snið og y-ás grafsins ($ eða %)
+    for (const [k, ds] of chart.data.datasets.entries()) {
+      const a = ds.data[i0], b = ds.data[i1];
+      if (a == null || b == null || !chart.isDatasetVisible(k)) continue;
+      const v = b - a, txt = String(fmt(v)).replace(/%$/, " pp");
+      mk.push(`<tr><td>${esc(ds.label)}</td><td class="${cls(v)}">${txt}</td></tr>`);
+    }
+  }
+  if (mk.length) h += `<h4>Hreyfing þennan dag</h4><table>${mk.join("")}</table>`;
+  const links = (e.tenglar || []).map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texti)}</a></li>`);
+  const q = encodeURIComponent(`stock market ${new Date(e.dagur + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`);
+  links.push(`<li><a href="https://news.google.com/search?q=${q}" target="_blank" rel="noopener">Leita að fréttum þessa dags</a></li>`);
+  h += `<h4>Heimildir</h4><ul>${links.join("")}</ul>`;
+  return h;
+}
 function setNewsBtn() { $("nw").textContent = NEWS_MODES[st.newsMode]; }
 
 // Síðan opnast ALLTAF á nýjustu skyndimynd (bókamerki á heimaskjá geymir gamla slóð); prod/paper úr slóð.

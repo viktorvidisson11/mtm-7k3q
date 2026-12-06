@@ -3,144 +3,481 @@
   "dagur": "2026-10-01",
   "mikilvægi": 2,
   "titill": "2 ára krafa −10 pt",
-  "texti": "2 ára krafa −10 pt · Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR · Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy · Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI",
+  "texti": "2 ára krafa −10 pt · Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI · Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR · Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy",
+  "nánar": "",
+  "hlutar": [
+   "2 ára krafa −10 pt",
+   "Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI",
+   "Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR",
+   "Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy"
+  ],
+  "tenglar": [
+   {
+    "texti": "Ræða Christopher J. Waller",
+    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261001a.htm"
+   },
+   {
+    "texti": "Ræða Michelle W. Bowman",
+    "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261001a.htm"
+   },
+   {
+    "texti": "Ræða Philip N. Jefferson",
+    "url": "https://www.federalreserve.gov/newsevents/speech/jefferson20261001a.htm"
+   }
+  ],
   "spy": 0.18,
-  "d2y": -10
+  "d2y": -10,
+  "y2": [
+   4.88,
+   4.78
+  ]
  },
  {
   "dagur": "2026-10-07",
   "mikilvægi": 2,
   "titill": "Fundargerð FOMC birt",
   "texti": "Fundargerð FOMC birt",
+  "nánar": "",
+  "hlutar": [
+   "Fundargerð FOMC birt"
+  ],
+  "tenglar": [
+   {
+    "texti": "Fundargerð FOMC",
+    "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260916.htm"
+   }
+  ],
   "spy": -0.24,
-  "d2y": -2
+  "d2y": -2,
+  "y2": [
+   4.79,
+   4.77
+  ]
+ },
+ {
+  "dagur": "2026-10-14",
+  "mikilvægi": 1,
+  "titill": "SPY −1,1%",
+  "texti": "SPY −1,1% · Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank",
+  "nánar": "",
+  "hlutar": [
+   "SPY −1,1%",
+   "Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank"
+  ],
+  "tenglar": [
+   {
+    "texti": "Ræða Michelle W. Bowman",
+    "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261014a.htm"
+   }
+  ],
+  "spy": -1.08,
+  "d2y": 3,
+  "y2": [
+   4.79,
+   4.82
+  ]
+ },
+ {
+  "dagur": "2026-10-16",
+  "mikilvægi": 1,
+  "titill": "SPY −1,1%",
+  "texti": "SPY −1,1%",
+  "nánar": "",
+  "hlutar": [
+   "SPY −1,1%"
+  ],
+  "tenglar": [],
+  "spy": -1.11,
+  "d2y": -3,
+  "y2": [
+   4.77,
+   4.74
+  ]
  },
  {
   "dagur": "2026-10-22",
   "mikilvægi": 3,
-  "titill": "2 ára krafa −16 pt",
-  "texti": "2 ára krafa −16 pt",
+  "titill": "SPY −1,2%",
+  "texti": "SPY −1,2% · 2 ára krafa −16 pt",
+  "nánar": "",
+  "hlutar": [
+   "SPY −1,2%",
+   "2 ára krafa −16 pt"
+  ],
+  "tenglar": [],
   "spy": -1.18,
-  "d2y": -16
+  "d2y": -16,
+  "y2": [
+   4.81,
+   4.65
+  ]
  },
  {
   "dagur": "2026-10-28",
-  "mikilvægi": 3,
+  "mikilvægi": 2,
   "titill": "FOMC: vextir óbreyttir (efri mörk 4,00%)",
   "texti": "FOMC: vextir óbreyttir (efri mörk 4,00%)",
+  "nánar": "",
+  "hlutar": [
+   "FOMC: vextir óbreyttir (efri mörk 4,00%)"
+  ],
+  "tenglar": [
+   {
+    "texti": "Blaðamannafundur (PDF)",
+    "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261028.pdf"
+   },
+   {
+    "texti": "Yfirlýsing FOMC",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"
+   }
+  ],
   "spy": 0.34,
-  "d2y": -3
+  "d2y": -3,
+  "y2": [
+   4.7,
+   4.67
+  ]
+ },
+ {
+  "dagur": "2026-10-29",
+  "mikilvægi": 1,
+  "titill": "2 ára krafa −6 pt",
+  "texti": "2 ára krafa −6 pt",
+  "nánar": "",
+  "hlutar": [
+   "2 ára krafa −6 pt"
+  ],
+  "tenglar": [],
+  "spy": -0.38,
+  "d2y": -6,
+  "y2": [
+   4.67,
+   4.61
+  ]
  },
  {
   "dagur": "2026-10-30",
   "mikilvægi": 2,
   "titill": "SPY −1,8%",
   "texti": "SPY −1,8%",
+  "nánar": "",
+  "hlutar": [
+   "SPY −1,8%"
+  ],
+  "tenglar": [],
   "spy": -1.77,
-  "d2y": -5
+  "d2y": -5,
+  "y2": [
+   4.61,
+   4.56
+  ]
  },
  {
   "dagur": "2026-11-04",
   "mikilvægi": 2,
   "titill": "SPY +1,7%",
   "texti": "SPY +1,7%",
+  "nánar": "",
+  "hlutar": [
+   "SPY +1,7%"
+  ],
+  "tenglar": [],
   "spy": 1.65,
-  "d2y": -3
+  "d2y": -3,
+  "y2": [
+   4.61,
+   4.58
+  ]
  },
  {
   "dagur": "2026-11-05",
   "mikilvægi": 3,
   "titill": "SPY −4,4%",
   "texti": "SPY −4,4% · 2 ára krafa −12 pt",
+  "nánar": "",
+  "hlutar": [
+   "SPY −4,4%",
+   "2 ára krafa −12 pt"
+  ],
+  "tenglar": [],
   "spy": -4.41,
-  "d2y": -12
+  "d2y": -12,
+  "y2": [
+   4.58,
+   4.46
+  ]
  },
  {
   "dagur": "2026-11-09",
   "mikilvægi": 2,
   "titill": "SPY +2,4%",
   "texti": "SPY +2,4%",
+  "nánar": "",
+  "hlutar": [
+   "SPY +2,4%"
+  ],
+  "tenglar": [],
   "spy": 2.37,
-  "d2y": 5
+  "d2y": 5,
+  "y2": [
+   4.51,
+   4.56
+  ]
  },
  {
   "dagur": "2026-11-10",
   "mikilvægi": 3,
   "titill": "Waller: hækkun í desember + CPI október",
   "texti": "Waller (London, nokkrum tímum fyrir október-CPI): styður 25 pt hækkun í desember jafnvel þótt verðbólga batni, og harðari aðgerðir ef CPI kemur hátt inn. Bowman sama dag: verðbólguþrýstingur helst. Upphaf vaxtaskells: 2 ára krafa 4,46 → 4,88% á viku.",
+  "nánar": "Waller talaði í London nokkrum tímum áður en október-CPI kom út: hann styður 25 pt hækkun í desember jafnvel þótt verðbólga hjaðni, og vill harðari aðgerðir ef CPI kemur hátt inn. Bowman talaði sama dag á svipuðum nótum. 2 ára krafan fór úr 4,56% í 4,73% þennan dag og náði hámarki 4,88% 13. nóv. Þetta var vendipunkturinn: markaðurinn fór að verðleggja hækkunarferli, ekki eina hækkun.",
+  "hlutar": [
+   "2 ára krafa +17 pt",
+   "Ræða: Christopher J. Waller – The Economic Outlook and Some Thoughts on Labor Market Dynamism",
+   "Ræða: Michelle W. Bowman – The U.S. Economy and Considerations for Monetary Policy"
+  ],
+  "tenglar": [
+   {
+    "texti": "Ræða Christopher J. Waller",
+    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261110a.htm"
+   },
+   {
+    "texti": "Ræða Michelle W. Bowman",
+    "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261110a.htm"
+   }
+  ],
   "spy": -0.37,
-  "d2y": 17
+  "d2y": 17,
+  "y2": [
+   4.56,
+   4.73
+  ]
+ },
+ {
+  "dagur": "2026-11-11",
+  "mikilvægi": 1,
+  "titill": "SPY +1,3%",
+  "texti": "SPY +1,3%",
+  "nánar": "",
+  "hlutar": [
+   "SPY +1,3%"
+  ],
+  "tenglar": [],
+  "spy": 1.32,
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-11-12",
   "mikilvægi": 2,
   "titill": "2 ára krafa +13 pt",
   "texti": "2 ára krafa +13 pt · Ræða: Michael S. Barr – American Inequality and the Future of AI",
+  "nánar": "",
+  "hlutar": [
+   "2 ára krafa +13 pt",
+   "Ræða: Michael S. Barr – American Inequality and the Future of AI"
+  ],
+  "tenglar": [
+   {
+    "texti": "Ræða Michael S. Barr",
+    "url": "https://www.federalreserve.gov/newsevents/speech/barr20261112a.htm"
+   }
+  ],
   "spy": -0.35,
-  "d2y": 13
+  "d2y": 13,
+  "y2": [
+   4.73,
+   4.86
+  ]
  },
  {
   "dagur": "2026-11-16",
   "mikilvægi": 2,
   "titill": "SPY −1,9%",
   "texti": "SPY −1,9% · Ræða: Kevin Warsh – Opening Remarks · Ræða: Michael S. Barr – Some Potential Financial Stability Implications of Artificial Intelligence",
+  "nánar": "",
+  "hlutar": [
+   "SPY −1,9%",
+   "Ræða: Kevin Warsh – Opening Remarks",
+   "Ræða: Michael S. Barr – Some Potential Financial Stability Implications of Artificial Intelligence"
+  ],
+  "tenglar": [
+   {
+    "texti": "Ræða Kevin Warsh",
+    "url": "https://www.federalreserve.gov/newsevents/speech/warsh20261116a.htm"
+   },
+   {
+    "texti": "Ræða Michael S. Barr",
+    "url": "https://www.federalreserve.gov/newsevents/speech/barr20261116a.htm"
+   }
+  ],
   "spy": -1.91,
-  "d2y": -5
+  "d2y": -5,
+  "y2": [
+   4.88,
+   4.83
+  ]
+ },
+ {
+  "dagur": "2026-11-17",
+  "mikilvægi": 1,
+  "titill": "SPY −1,0%",
+  "texti": "SPY −1,0% · Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets",
+  "nánar": "",
+  "hlutar": [
+   "SPY −1,0%",
+   "Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets"
+  ],
+  "tenglar": [
+   {
+    "texti": "Ræða Christopher J. Waller",
+    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261117a.htm"
+   }
+  ],
+  "spy": -1.01,
+  "d2y": -3,
+  "y2": [
+   4.83,
+   4.8
+  ]
  },
  {
   "dagur": "2026-11-18",
   "mikilvægi": 2,
   "titill": "Fundargerð FOMC (okt.)",
   "texti": "Fundargerð 28. okt.: markaðir verðleggja hækkun í desember og tvær til viðbótar fyrir sumarið 2027; flestir studdu óbreytta vexti í október. Staðfesti það sem var þegar verðlagt.",
+  "nánar": "Fundargerð fundarins 28. okt. Flestir studdu óbreytta vexti í október, en markaðir verðlögðu þá þegar hækkun í desember og tvær til viðbótar fyrir sumarið 2027. SPY hreyfðist lítið (−0,3%), þannig að fundargerðin sjálf olli ekki lækkuninni. Stóru lækkunardagarnir 19.–20. nóv. komu á meðan 2 ára krafan féll, og orsök þeirra er óstaðfest.",
+  "hlutar": [
+   "Fundargerð FOMC birt"
+  ],
+  "tenglar": [
+   {
+    "texti": "Fundargerð FOMC",
+    "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm"
+   }
+  ],
   "spy": -0.31,
-  "d2y": 0
+  "d2y": 0,
+  "y2": [
+   4.8,
+   4.8
+  ]
  },
  {
   "dagur": "2026-11-19",
   "mikilvægi": 2,
   "titill": "SPY −2,0%",
   "texti": "SPY −2,0% · Ræða: Philip N. Jefferson – Monetary Policy amid Frequent and Complex Shocks",
+  "nánar": "",
+  "hlutar": [
+   "SPY −2,0%",
+   "Ræða: Philip N. Jefferson – Monetary Policy amid Frequent and Complex Shocks"
+  ],
+  "tenglar": [
+   {
+    "texti": "Ræða Philip N. Jefferson",
+    "url": "https://www.federalreserve.gov/newsevents/speech/jefferson20261119a.htm"
+   }
+  ],
   "spy": -1.96,
-  "d2y": -4
+  "d2y": -4,
+  "y2": [
+   4.8,
+   4.76
+  ]
  },
  {
   "dagur": "2026-11-20",
   "mikilvægi": 3,
   "titill": "SPY −3,6%",
-  "texti": "SPY −3,6% · 2 ára krafa −13 pt · Ræða: Lisa D. Cook – The U.S. Economy in Global Context · Ræða: Christopher J. Waller – Opening Remarks",
+  "texti": "SPY −3,6% · 2 ára krafa −13 pt · Ræða: Christopher J. Waller – Opening Remarks · Ræða: Lisa D. Cook – The U.S. Economy in Global Context",
+  "nánar": "",
+  "hlutar": [
+   "SPY −3,6%",
+   "2 ára krafa −13 pt",
+   "Ræða: Christopher J. Waller – Opening Remarks",
+   "Ræða: Lisa D. Cook – The U.S. Economy in Global Context"
+  ],
+  "tenglar": [
+   {
+    "texti": "Ræða Christopher J. Waller",
+    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261120a.htm"
+   },
+   {
+    "texti": "Ræða Lisa D. Cook",
+    "url": "https://www.federalreserve.gov/newsevents/speech/cook20261120a.htm"
+   }
+  ],
   "spy": -3.64,
-  "d2y": -13
+  "d2y": -13,
+  "y2": [
+   4.76,
+   4.63
+  ]
  },
  {
   "dagur": "2026-11-23",
   "mikilvægi": 3,
   "titill": "SPY +4,7%",
   "texti": "SPY +4,7%",
+  "nánar": "",
+  "hlutar": [
+   "SPY +4,7%"
+  ],
+  "tenglar": [],
   "spy": 4.71,
-  "d2y": 0
+  "d2y": 0,
+  "y2": [
+   4.63,
+   4.63
+  ]
  },
  {
   "dagur": "2026-11-27",
   "mikilvægi": 2,
   "titill": "SPY +1,6%",
-  "texti": "SPY +1,6%",
+  "texti": "SPY +1,6% · 2 ára krafa +8 pt",
+  "nánar": "",
+  "hlutar": [
+   "SPY +1,6%",
+   "2 ára krafa +8 pt"
+  ],
+  "tenglar": [],
   "spy": 1.62,
-  "d2y": 8
+  "d2y": 8,
+  "y2": [
+   4.61,
+   4.69
+  ]
  },
  {
   "dagur": "2026-12-01",
   "mikilvægi": 2,
   "titill": "2 ára krafa +10 pt",
   "texti": "2 ára krafa +10 pt",
+  "nánar": "",
+  "hlutar": [
+   "2 ára krafa +10 pt"
+  ],
+  "tenglar": [],
   "spy": 0.84,
-  "d2y": 10
+  "d2y": 10,
+  "y2": [
+   4.74,
+   4.84
+  ]
  },
  {
   "dagur": "2026-12-04",
   "mikilvægi": 2,
   "titill": "SPY −1,5%",
   "texti": "SPY −1,5%",
+  "nánar": "",
+  "hlutar": [
+   "SPY −1,5%"
+  ],
+  "tenglar": [],
   "spy": -1.5,
-  "d2y": null
+  "d2y": null,
+  "y2": null
  }
 ]
