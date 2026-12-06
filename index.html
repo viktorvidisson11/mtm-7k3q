@@ -23,6 +23,14 @@
   header h1 { font-size: 17px; margin: 0 8px 0 0; }
   .rf { order: 9; margin-left: auto; border: 1px solid var(--line); background: var(--card); color: var(--ink2);
         border-radius: 8px; font-size: 18px; line-height: 1; padding: 5px 9px; cursor: pointer; }
+  .nw { font-size: 13px; padding: 6px 9px; margin-left: auto; }
+  .nw + .rf { margin-left: 0; }
+  .newspop { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 34px; background: var(--card);
+             border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45;
+             box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+  .newspop b { display: block; margin-bottom: 3px; }
+  .newspop .m { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .newspop .x { position: absolute; top: 4px; right: 8px; border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
   .rf.spin { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   #ptr { position: fixed; top: 0; left: 50%; transform: translate(-50%, -40px); z-index: 9; background: var(--card);
@@ -74,6 +82,7 @@
 <body>
 <header>
   <h1>MTM</h1>
+  <button id="nw" class="rf nw" title="Fréttamerki á gröfum"></button>
   <button id="rf" class="rf" aria-label="Uppfæra" title="Uppfæra">⟳</button>
   <div class="seg" id="kind"><button data-k="prod" class="on">Prod</button><button data-k="paper">Paper</button></div>
   <select id="snap" aria-label="Skyndimynd"></select>
@@ -81,6 +90,8 @@
 <main id="main">
   <div class="asof" id="asof"></div>
   <div class="kpis" id="kpis"></div>
+
+  <div class="note" style="margin:-4px 0 10px">◆ á gröfum = dagur sem hreyfði markaðinn (Fed, 2 ára krafa ±10 pt, SPY ±1,5%) – smelltu á tígulinn.</div>
 
   <div class="card" id="cmp">
     <h2>Samanburður
@@ -136,6 +147,58 @@ const cls = v => v == null ? "" : v >= 0 ? "pos" : "neg";
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const slotName = { opnun: "eftir opnun", midjan: "um miðjan dag", lok: "eftir lokun" };
 
+// ---------- fréttamerki (Viktor 2026-12-06): aðeins dagar sem hreyfðu markaðinn; research/mtm_events.py ----------
+let news = [];
+const NEWS_MODES = { top: "Fréttir: helstu", all: "Fréttir: allar", off: "Fréttir: af" };
+st.newsMode = localStorage.getItem("mtm_news") || "top";
+async function loadNews() {
+  try { news = await (await fetch("data/events.json?t=" + Date.now(), { cache: "no-store" })).json(); } catch (e) { news = []; }
+}
+function newsFor(chart) {
+  if (st.newsMode === "off" || !news.length) return [];
+  const t = chart.data.labels, first = {};
+  t.forEach((x, i) => { const d = x.slice(0, 10); if (!(d in first)) first[d] = i; });
+  let ev = news.filter(e => e.dagur in first && (st.newsMode === "all" || e.mikilvægi >= 3));
+  const max = Math.max(3, Math.floor(chart.chartArea.width / 34));          // aldrei þéttara en ~34 px
+  if (ev.length > max) ev = [...ev].sort((a, b) => b.mikilvægi - a.mikilvægi || Math.abs(b.spy || 0) - Math.abs(a.spy || 0)).slice(0, max);
+  return ev.map(e => ({ e, i: first[e.dagur] }));
+}
+Chart.register({
+  id: "news",
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea: a, scales: { x } } = chart, hit = [];
+    for (const { e, i } of newsFor(chart)) {
+      const px = x.getPixelForValue(i), y = a.bottom - 7, r = e.mikilvægi >= 3 ? 5.5 : 4.5;
+      ctx.save();
+      ctx.strokeStyle = css("--muted"); ctx.globalAlpha = .35; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.setLineDash([]);
+      ctx.fillStyle = e.spy == null ? css("--ink2") : e.spy >= 0 ? css("--good") : css("--bad");
+      ctx.strokeStyle = css("--card"); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, y - r); ctx.lineTo(px + r, y); ctx.lineTo(px, y + r); ctx.lineTo(px - r, y); ctx.closePath();
+      ctx.fill(); ctx.stroke(); ctx.restore();
+      hit.push({ px, y, e });
+    }
+    chart.$news = hit;
+  },
+  afterEvent(chart, args) {
+    const ev = args.event;
+    if (ev.type !== "click" || !chart.$news) return;
+    const h = chart.$news.filter(n => Math.abs(n.px - ev.x) < 16 && ev.y > chart.chartArea.bottom - 40)
+                         .sort((a, b) => Math.abs(a.px - ev.x) - Math.abs(b.px - ev.x))[0];
+    const box = chart.canvas.parentElement;
+    box.querySelector(".newspop")?.remove();
+    if (!h) return;
+    const e = h.e, d = document.createElement("div");
+    d.className = "newspop";
+    const m = [e.spy != null ? `SPY ${pct(e.spy, 1)}` : "", e.d2y != null ? `2 ára ${e.d2y > 0 ? "+" : "−"}${Math.abs(e.d2y)} pt` : ""].filter(Boolean).join(" · ");
+    d.innerHTML = `<button class="x" aria-label="Loka">×</button><b>${e.dagur} · ${e.titill}</b>${m ? `<div class="m">${m}</div>` : ""}${e.texti}`;
+    d.querySelector(".x").onclick = () => d.remove();
+    box.appendChild(d);
+  }
+});
+function setNewsBtn() { $("nw").textContent = NEWS_MODES[st.newsMode]; }
+
 // Síðan opnast ALLTAF á nýjustu skyndimynd (bókamerki á heimaskjá geymir gamla slóð); prod/paper úr slóð.
 // Uppfærsla (Viktor 2026-12-06): ⟳-takki, draga niður efst, þegar appið er opnað aftur og á 5 mín fresti.
 let pageSig = null;
@@ -147,6 +210,7 @@ async function load() {
   } catch (e) { $("main").innerHTML = '<div class="err">Gat ekki lesið data/index.json</div>'; return; }
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("k") && st.idx[h.get("k")]) st.kind = h.get("k");
+  await loadNews(); setNewsBtn();
   fillSnaps();
   fetch(location.pathname + "?t=" + Date.now(), { cache: "no-store" }).then(r => r.text()).then(t => pageSig = sig(t)).catch(() => {});
 }
@@ -163,6 +227,7 @@ async function refresh() {
     const onLatest = $("snap").selectedIndex <= 0;
     const changed = JSON.stringify(idx) !== JSON.stringify(st.idx);
     st.idx = idx;
+    await loadNews();
     if (changed) fillSnaps(onLatest ? null : $("snap").value);
     else if (onLatest) await openSnap();               // sama listi -> lesa skyndimyndina aftur (gæti hafa verið skrifuð yfir)
   } catch (e) { /* netlaust -> reyna næst */ }
@@ -372,6 +437,8 @@ $("part").onclick = e => { const p = e.target.dataset.p; if (!p) return; st.part
   document.querySelectorAll("#part button").forEach(b => b.classList.toggle("on", b.dataset.p === p)); drawCharts(); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => st.snap && render());
 $("rf").onclick = refresh;
+$("nw").onclick = () => { const k = Object.keys(NEWS_MODES); st.newsMode = k[(k.indexOf(st.newsMode) + 1) % k.length];
+  localStorage.setItem("mtm_news", st.newsMode); setNewsBtn(); [c1, c2, c3].forEach(c => c && c.update()); };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
 window.addEventListener("pageshow", e => { if (e.persisted) refresh(); });
 setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 5 * 60 * 1000);

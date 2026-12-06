@@ -1,0 +1,146 @@
+[
+ {
+  "dagur": "2026-10-01",
+  "mikilvægi": 2,
+  "titill": "2 ára krafa −10 pt",
+  "texti": "2 ára krafa −10 pt · Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR · Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy · Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI",
+  "spy": 0.18,
+  "d2y": -10
+ },
+ {
+  "dagur": "2026-10-07",
+  "mikilvægi": 2,
+  "titill": "Fundargerð FOMC birt",
+  "texti": "Fundargerð FOMC birt",
+  "spy": -0.24,
+  "d2y": -2
+ },
+ {
+  "dagur": "2026-10-22",
+  "mikilvægi": 3,
+  "titill": "2 ára krafa −16 pt",
+  "texti": "2 ára krafa −16 pt",
+  "spy": -1.18,
+  "d2y": -16
+ },
+ {
+  "dagur": "2026-10-28",
+  "mikilvægi": 3,
+  "titill": "FOMC: vextir óbreyttir (efri mörk 4,00%)",
+  "texti": "FOMC: vextir óbreyttir (efri mörk 4,00%)",
+  "spy": 0.34,
+  "d2y": -3
+ },
+ {
+  "dagur": "2026-10-30",
+  "mikilvægi": 2,
+  "titill": "SPY −1,8%",
+  "texti": "SPY −1,8%",
+  "spy": -1.77,
+  "d2y": -5
+ },
+ {
+  "dagur": "2026-11-04",
+  "mikilvægi": 2,
+  "titill": "SPY +1,7%",
+  "texti": "SPY +1,7%",
+  "spy": 1.65,
+  "d2y": -3
+ },
+ {
+  "dagur": "2026-11-05",
+  "mikilvægi": 3,
+  "titill": "SPY −4,4%",
+  "texti": "SPY −4,4% · 2 ára krafa −12 pt",
+  "spy": -4.41,
+  "d2y": -12
+ },
+ {
+  "dagur": "2026-11-09",
+  "mikilvægi": 2,
+  "titill": "SPY +2,4%",
+  "texti": "SPY +2,4%",
+  "spy": 2.37,
+  "d2y": 5
+ },
+ {
+  "dagur": "2026-11-10",
+  "mikilvægi": 3,
+  "titill": "Waller: hækkun í desember + CPI október",
+  "texti": "Waller (London, nokkrum tímum fyrir október-CPI): styður 25 pt hækkun í desember jafnvel þótt verðbólga batni, og harðari aðgerðir ef CPI kemur hátt inn. Bowman sama dag: verðbólguþrýstingur helst. Upphaf vaxtaskells: 2 ára krafa 4,46 → 4,88% á viku.",
+  "spy": -0.37,
+  "d2y": 17
+ },
+ {
+  "dagur": "2026-11-12",
+  "mikilvægi": 2,
+  "titill": "2 ára krafa +13 pt",
+  "texti": "2 ára krafa +13 pt · Ræða: Michael S. Barr – American Inequality and the Future of AI",
+  "spy": -0.35,
+  "d2y": 13
+ },
+ {
+  "dagur": "2026-11-16",
+  "mikilvægi": 2,
+  "titill": "SPY −1,9%",
+  "texti": "SPY −1,9% · Ræða: Kevin Warsh – Opening Remarks · Ræða: Michael S. Barr – Some Potential Financial Stability Implications of Artificial Intelligence",
+  "spy": -1.91,
+  "d2y": -5
+ },
+ {
+  "dagur": "2026-11-18",
+  "mikilvægi": 2,
+  "titill": "Fundargerð FOMC (okt.)",
+  "texti": "Fundargerð 28. okt.: markaðir verðleggja hækkun í desember og tvær til viðbótar fyrir sumarið 2027; flestir studdu óbreytta vexti í október. Staðfesti það sem var þegar verðlagt.",
+  "spy": -0.31,
+  "d2y": 0
+ },
+ {
+  "dagur": "2026-11-19",
+  "mikilvægi": 2,
+  "titill": "SPY −2,0%",
+  "texti": "SPY −2,0% · Ræða: Philip N. Jefferson – Monetary Policy amid Frequent and Complex Shocks",
+  "spy": -1.96,
+  "d2y": -4
+ },
+ {
+  "dagur": "2026-11-20",
+  "mikilvægi": 3,
+  "titill": "SPY −3,6%",
+  "texti": "SPY −3,6% · 2 ára krafa −13 pt · Ræða: Lisa D. Cook – The U.S. Economy in Global Context · Ræða: Christopher J. Waller – Opening Remarks",
+  "spy": -3.64,
+  "d2y": -13
+ },
+ {
+  "dagur": "2026-11-23",
+  "mikilvægi": 3,
+  "titill": "SPY +4,7%",
+  "texti": "SPY +4,7%",
+  "spy": 4.71,
+  "d2y": 0
+ },
+ {
+  "dagur": "2026-11-27",
+  "mikilvægi": 2,
+  "titill": "SPY +1,6%",
+  "texti": "SPY +1,6%",
+  "spy": 1.62,
+  "d2y": 8
+ },
+ {
+  "dagur": "2026-12-01",
+  "mikilvægi": 2,
+  "titill": "2 ára krafa +10 pt",
+  "texti": "2 ára krafa +10 pt",
+  "spy": 0.84,
+  "d2y": 10
+ },
+ {
+  "dagur": "2026-12-04",
+  "mikilvægi": 2,
+  "titill": "SPY −1,5%",
+  "texti": "SPY −1,5%",
+  "spy": -1.5,
+  "d2y": null
+ }
+]
