@@ -62,6 +62,21 @@
   .card h2 .seg { margin-left: auto; font-size: 13px; }
   .card h2 .seg button { padding: 4px 9px; }
   .chart { position: relative; height: 300px; }
+  /* aðdráttarsleði undir gröfum (Viktor 2026-12-06): tvö handföng frá/til */
+  .zoom { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; font-size: 12px; color: var(--muted); }
+  .zoom .rng { position: relative; flex: 1; height: 28px; }
+  .zoom .rng::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 3px; border-radius: 2px; background: var(--line); }
+  .zoom .fill { position: absolute; top: 13px; height: 3px; border-radius: 2px; background: var(--accent); }
+  .zoom input[type=range] { position: absolute; left: 0; width: 100%; top: 0; height: 28px; margin: 0; background: none;
+                            pointer-events: none; -webkit-appearance: none; appearance: none; }
+  .zoom input[type=range]::-webkit-slider-runnable-track { background: none; height: 28px; }
+  .zoom input[type=range]::-moz-range-track { background: none; }
+  .zoom input[type=range]::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 22px; height: 22px; margin-top: 3px;
+                            border-radius: 50%; background: var(--card); border: 2px solid var(--accent); cursor: pointer; }
+  .zoom input[type=range]::-moz-range-thumb { pointer-events: auto; width: 18px; height: 18px; border-radius: 50%;
+                            background: var(--card); border: 2px solid var(--accent); cursor: pointer; }
+  .zoom .lbl { min-width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+  .zoom button { border: 1px solid var(--line); background: var(--card); color: var(--ink2); border-radius: 7px; padding: 3px 8px; font: inherit; cursor: pointer; }
   .note { color: var(--muted); font-size: 12px; margin-top: 6px; }
   .tw { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13.5px; }
@@ -174,6 +189,7 @@ function newsFor(chart) {
   // Sleppa merki aðeins ef það skarast við mikilvægara merki (< 11 px á milli) -- áður hámarksfjöldi sem felldi öll ● í síma
   const x = chart.scales.x, keep = [];
   for (const e of [...ev].sort((a, b) => b.mikilvægi - a.mikilvægi || Math.abs(b.spy || 0) - Math.abs(a.spy || 0))) {
+    if (first[e.dagur] < x.min || first[e.dagur] > x.max) continue;          // utan aðdráttar
     const px = x.getPixelForValue(first[e.dagur]);
     if (keep.every(k => Math.abs(k.px - px) >= 11)) keep.push({ e, i: first[e.dagur], px });
   }
@@ -322,16 +338,55 @@ function render() {
   openTable(); soldTable();
 }
 
-function dayTicks(t, cid = "c1") {
+function dayTicks(t, cid = "c1", lo = 0, hi = t.length - 1) {
   const firsts = []; let prev = "";
   t.forEach((x, i) => { const d = x.slice(0, 10); if (d !== prev) { firsts.push(i); prev = d; } });
+  const vis = firsts.filter(i => i >= lo && i <= hi);
   const fit = Math.max(2, Math.floor(($(cid).parentElement.clientWidth - 60) / 42));   // ~42 px á merki
-  const step = Math.ceil(firsts.length / fit);
-  return { all: new Set(firsts), lab: new Set(firsts.filter((_, j) => (firsts.length - 1 - j) % step === 0)) };
+  const step = Math.ceil(vis.length / fit);
+  return { firsts, all: new Set(firsts), lab: new Set(vis.filter((_, j) => (vis.length - 1 - j) % step === 0)) };
+}
+const TICKS = {};
+
+// Aðdráttur: sleði með tveimur handföngum undir grafinu; velur heila daga, y-ás lagar sig að sýnilegu bili.
+st.zoom = {};
+function addZoom(chart, t, cid) {
+  const box = chart.canvas.parentElement, days = TICKS[cid].firsts;
+  let z = box.nextElementSibling;
+  if (!z || !z.classList.contains("zoom")) {
+    z = document.createElement("div"); z.className = "zoom";
+    z.innerHTML = `<span class="lbl"></span><div class="rng"><div class="fill"></div><input type="range" aria-label="Frá"><input type="range" aria-label="Til"></div><button>Allt</button>`;
+    box.after(z);
+  }
+  const [a, b] = z.querySelectorAll("input"), n = days.length - 1;
+  z.hidden = n < 2;
+  [a, b].forEach(x => { x.min = 0; x.max = n; x.step = 1; });
+  const saved = st.zoom[cid], find = d => days.findIndex(i => t[i].slice(0, 10) === d);
+  a.value = saved && find(saved[0]) >= 0 ? find(saved[0]) : 0;
+  b.value = saved && find(saved[1]) >= 0 ? find(saved[1]) : n;
+  const apply = () => {
+    let lo = +a.value, hi = +b.value;
+    if (hi - lo < 1) { if (document.activeElement === a) a.value = lo = Math.max(0, hi - 1); else b.value = hi = Math.min(n, lo + 1); }
+    const i0 = days[lo], i1 = hi >= n ? t.length - 1 : days[hi + 1] - 1;      // "til" = út þann dag
+    chart.options.scales.x.min = i0; chart.options.scales.x.max = i1;
+    TICKS[cid] = dayTicks(t, cid, i0, i1);
+    a.style.zIndex = lo > n / 2 ? 2 : 1; b.style.zIndex = lo > n / 2 ? 1 : 2;  // handfang sem hægt er að grípa þegar þau skarast
+    const full = lo === 0 && hi === n;
+    st.zoom[cid] = full ? null : [t[days[lo]].slice(0, 10), t[days[hi]].slice(0, 10)];
+    z.querySelector(".lbl").textContent = `${t[days[lo]].slice(5, 10)} → ${t[days[hi]].slice(5, 10)}`;
+    const f = z.querySelector(".fill"); f.style.left = (lo / n * 100) + "%"; f.style.width = ((hi - lo) / n * 100) + "%";
+    z.querySelector("button").style.visibility = full ? "hidden" : "visible";
+    box.querySelector(".newspop")?.remove();
+    chart.update("none");
+  };
+  a.oninput = b.oninput = apply;
+  z.querySelector("button").onclick = () => { a.value = 0; b.value = n; apply(); };
+  apply();
 }
 
-function baseOpts(fmt, t, cid) {
-  const ticks = dayTicks(t, cid), grid = css("--line"), ink = css("--ink2");
+function baseOpts(fmt, t, cid = "c1") {
+  TICKS[cid] = dayTicks(t, cid);
+  const grid = css("--line"), ink = css("--ink2");
   return {
     responsive: true, maintainAspectRatio: false, animation: false,
     interaction: { mode: "index", intersect: false },
@@ -341,9 +396,9 @@ function baseOpts(fmt, t, cid) {
                  callbacks: { title: it => t[it[0].dataIndex] + " NY", label: c => ` ${c.dataset.label}: ${fmt(c.parsed.y)}` } }
     },
     scales: {
-      x: { grid: { color: c => ticks.all.has(c.index) ? grid : "transparent" },
+      x: { grid: { color: c => TICKS[cid].all.has(c.tick?.value) ? grid : "transparent" },
            ticks: { color: ink, autoSkip: false, maxRotation: 0, font: { size: 10 },
-                    callback: (v, i) => ticks.all.has(i) ? (ticks.lab.has(i) ? t[i].slice(5, 10) : "") : null } },
+                    callback: v => TICKS[cid].all.has(v) ? (TICKS[cid].lab.has(v) ? t[v].slice(5, 10) : "") : null } },
       y: { grid: { color: grid }, ticks: { color: ink, callback: v => fmt(v) } }
     },
     elements: { point: { radius: 0, hoverRadius: 4 }, line: { tension: 0 } }
@@ -357,13 +412,15 @@ function drawCharts() {
   const ds1 = s.stefnur.map(b => ({ label: b.nafn, data: cur[b.nafn], borderColor: b.litur, backgroundColor: b.litur,
                                     borderWidth: b.nafn === "Samtals" ? 3 : 1.8 }));
   c1 && c1.destroy();
-  c1 = new Chart($("c1"), { type: "line", data: { labels: t, datasets: ds1 }, options: baseOpts(v => money(v, sm), t) });
+  c1 = new Chart($("c1"), { type: "line", data: { labels: t, datasets: ds1 }, options: baseOpts(v => money(v, sm), t, "c1") });
+  addZoom(c1, t, "c1");
   const ds2 = s.stefnur.filter(b => b.fé > 0).map(b => ({
     label: b.nafn, data: f.samtals[b.nafn].map(v => v == null ? null : v / b.fé * 100),
     borderColor: b.litur, backgroundColor: b.litur, borderWidth: b.nafn === "Samtals" ? 3 : 1.8 }));
   ds2.push({ label: "SPY", data: f.spy_pct, borderColor: "#9aa5b1", backgroundColor: "#9aa5b1", borderWidth: 1.6, borderDash: [5, 4] });
   c2 && c2.destroy();
-  c2 = new Chart($("c2"), { type: "line", data: { labels: t, datasets: ds2 }, options: baseOpts(v => pct(v), t) });
+  c2 = new Chart($("c2"), { type: "line", data: { labels: t, datasets: ds2 }, options: baseOpts(v => pct(v), t, "c2") });
+  addZoom(c2, t, "c2");
 }
 
 function stratTable() {
@@ -477,6 +534,7 @@ function compare() {
     <tr><td class="ref"><span class="dot" style="background:#c9a227"></span>2 ára ríkisbréf</td><td></td><td class="${cls(last(bond))}">${pct(last(bond))}</td><td class="${cls(last(bond) - last(spy))}">${pct(last(bond) - last(spy))}</td><td class="${cls(dd(bond))}">${pct(dd(bond))}</td></tr>
     </tbody></table></div><div class="chart" style="margin-top:10px"><canvas id="c3"></canvas></div>`;
   c3 = new Chart($("c3"), { type: "line", data: { labels: lab, datasets: ds }, options: baseOpts(v => pct(v), lab, "c3") });
+  addZoom(c3, lab, "c3");
 }
 
 $("cks").onchange = e => { const n = e.target.dataset.n; if (!n) return; const sel = getSel();
