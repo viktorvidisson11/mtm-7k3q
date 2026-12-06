@@ -432,7 +432,8 @@ async function stocks() {
   const U = (v, c) => st.bunit === "pct" ? (c ? pct(v / c * 100) : "–") : money(v, sm);
   const totP = rows.reduce((a, r) => a + r.pnl, 0), totC = rows.reduce((a, r) => a + r.cost, 0);
   $("bnote").textContent = `${rows.length} bréf · P&L samtals valinna stefna ${money(totP, sm)} (${totC ? pct(totP / totC * 100) : "–"} af kaupverði) · ` +
-    "▲ kaup (opnun), ▼ sala (raunverð; tími innan dags áætlaður), hringur = opin staða. Gröfin teiknast þegar þú skrunar að þeim.";
+    "▲ kaup (fylling á opnun), ▼ sala (raunverð; tími innan dags áætlaður), hringur = opin staða. Lína = lokaverð klukkutíma, " +
+    "grár borði = hámark–lágmark klukkutímans (þess vegna getur kaupverð legið utan línunnar). Gröfin teiknast þegar þú skrunar að þeim.";
   stkCharts.forEach(c => c.destroy()); stkCharts = [];
   stkObs?.disconnect();
   stkObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { stkObs.unobserve(e.target); drawStock(e.target); } }), { rootMargin: "300px" });
@@ -467,6 +468,12 @@ function drawStock(cv) {
   const from = dayIdx[days[Math.max(0, days.findIndex(d => d >= d0) - 2)]]?.[0] ?? 0;
   const lab = t.slice(from), P = px.slice(from);
   const ds = [{ label: tk, data: P, borderColor: css("--ink2"), backgroundColor: css("--ink2"), borderWidth: 1.4, order: 9, pointRadius: 0 }];
+  const R = verd.svið?.[tk];
+  if (R) {                                                       // daufur borði: hámark–lágmark hvers klukkutíma (fylling á opnun lendir þar inni)
+    const band = "rgba(154,165,177,.22)";
+    ds.push({ label: "lágmark klst.", data: R.slice(from).map(x => x?.[1]), borderWidth: 0, pointRadius: 0, order: 10, backgroundColor: band },
+            { label: "hámark klst.", data: R.slice(from).map(x => x?.[0]), borderWidth: 0, pointRadius: 0, order: 10, backgroundColor: band, fill: "-1" });
+  }
   const by = {};
   for (const l of lots) {
     const ie = dayIdx[l.kaupdagur]?.[0];

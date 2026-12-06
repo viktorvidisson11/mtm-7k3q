@@ -3,15 +3,19 @@
   "dagur": "2026-10-01",
   "mikilvægi": 2,
   "titill": "2 ára krafa −10 pt",
-  "texti": "2 ára krafa −10 pt · Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI · Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR · Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy",
+  "texti": "2 ára krafa −10 pt · Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy · Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI · Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR",
   "nánar": "",
   "hlutar": [
    "2 ára krafa −10 pt",
+   "Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy",
    "Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI",
-   "Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR",
-   "Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy"
+   "Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR"
   ],
   "tenglar": [
+   {
+    "texti": "Ræða Philip N. Jefferson",
+    "url": "https://www.federalreserve.gov/newsevents/speech/jefferson20261001a.htm"
+   },
    {
     "texti": "Ræða Christopher J. Waller",
     "url": "https://www.federalreserve.gov/newsevents/speech/waller20261001a.htm"
@@ -19,10 +23,6 @@
    {
     "texti": "Ræða Michelle W. Bowman",
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261001a.htm"
-   },
-   {
-    "texti": "Ræða Philip N. Jefferson",
-    "url": "https://www.federalreserve.gov/newsevents/speech/jefferson20261001a.htm"
    }
   ],
   "spy": 0.18,
@@ -584,22 +584,22 @@
   "dagur": "2026-11-20",
   "mikilvægi": 3,
   "titill": "SPY −3,6%",
-  "texti": "SPY −3,6% · 2 ára krafa −13 pt · Ræða: Christopher J. Waller – Opening Remarks · Ræða: Lisa D. Cook – The U.S. Economy in Global Context",
+  "texti": "SPY −3,6% · 2 ára krafa −13 pt · Ræða: Lisa D. Cook – The U.S. Economy in Global Context · Ræða: Christopher J. Waller – Opening Remarks",
   "nánar": "",
   "hlutar": [
    "SPY −3,6%",
    "2 ára krafa −13 pt",
-   "Ræða: Christopher J. Waller – Opening Remarks",
-   "Ræða: Lisa D. Cook – The U.S. Economy in Global Context"
+   "Ræða: Lisa D. Cook – The U.S. Economy in Global Context",
+   "Ræða: Christopher J. Waller – Opening Remarks"
   ],
   "tenglar": [
    {
-    "texti": "Ræða Christopher J. Waller",
-    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261120a.htm"
-   },
-   {
     "texti": "Ræða Lisa D. Cook",
     "url": "https://www.federalreserve.gov/newsevents/speech/cook20261120a.htm"
+   },
+   {
+    "texti": "Ræða Christopher J. Waller",
+    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261120a.htm"
    }
   ],
   "spy": -3.64,
