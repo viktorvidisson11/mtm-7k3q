@@ -101,6 +101,21 @@
   .lnk { border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; padding: 2px 4px; }
   .empty { color: var(--muted); padding: 24px 4px; text-align: center; }
   td.ref { color: var(--ink2); }
+  /* Hlutabréf-flipinn (Viktor 2026-12-06): eitt graf á bréf, kaup/sala hverrar stefnu í lit hennar */
+  .tabs { display: flex; gap: 6px; margin: 0 0 10px; }
+  .tabs button { flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--ink2); border-radius: 8px;
+                 padding: 7px 10px; font: inherit; cursor: pointer; }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .stk h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .stk h2 .tot { font-size: 15px; }
+  .stk .chart { height: 240px; }
+  .stk table { font-size: 12px; margin-top: 6px; width: 100%; }
+  .stk th, .stk td { padding: 5px 4px; }
+  .stk td:first-child { white-space: normal; }
+  .stk .lots { color: var(--muted); font-size: 12px; }
+  .sbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .sbar input[type=search] { flex: 1; min-width: 120px; font: inherit; padding: 6px 9px; border-radius: 8px;
+                             border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -113,6 +128,24 @@
 </header>
 <main id="main">
   <div class="asof" id="asof"></div>
+  <div class="tabs" id="tabs"><button data-v="yfirlit" class="on">Yfirlit</button><button data-v="bref">Hlutabréf</button></div>
+  <div id="vb" hidden>
+    <div class="card">
+      <div class="row"><button class="lnk" id="ball">Haka í allar</button><button class="lnk" id="bnone">Hreinsa</button></div>
+      <div class="cks" id="bcks"></div>
+      <div class="sbar" style="margin-top:8px">
+        <input type="search" id="bq" placeholder="Leita að bréfi…" autocapitalize="characters">
+        <select id="bsort" aria-label="Röðun">
+          <option value="nyjast">Nýjustu viðskipti</option><option value="mest">Mesti hagnaður</option>
+          <option value="minnst">Mesta tap</option><option value="flestar">Flestar stefnur</option><option value="abc">A–Ö</option>
+        </select>
+        <select id="bstat" aria-label="Staða"><option value="">Allar</option><option value="opin">Með opna stöðu</option><option value="seld">Aðeins seldar</option></select>
+      </div>
+      <div class="note" id="bnote"></div>
+    </div>
+    <div id="blist"></div>
+  </div>
+  <div id="vy">
   <div class="kpis" id="kpis"></div>
 
   <div class="note" style="margin:-4px 0 10px">Fréttamerki á gröfum: ◆ stig 1 (vaxtabreyting, SPY ±2,5%, 2 ára ±15 pt) · ▲ stig 2 (Fed-fundir, SPY ±1,5%, 2 ára ±10 pt) · ● stig 3 (SPY ±1%, 2 ára ±6 pt) · ○ stig 4 (hagtölur og uppgjör stórfélaga). Smelltu á merki; takkinn efst velur stig.</div>
@@ -155,6 +188,7 @@
     <h2>Seldar stöður <span id="nsold" class="note"></span></h2>
     <div class="filters" id="fs"></div>
     <div class="tw"><table id="ts"></table></div>
+  </div>
   </div>
 </main>
 <script>
@@ -326,6 +360,8 @@ async function openSnap() {
 }
 
 function render() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === st.view));
+  $("vb").hidden = st.view !== "bref"; $("vy").hidden = st.view === "bref";
   const s = st.snap, T = s.stefnur.find(b => b.nafn === "Samtals"), sm = small(T.samtals) && small(T.innleyst);
   $("asof").textContent = `${s.tegund === "prod" ? "Prod (raunfé)" : "Paper"} · verð til ${s.asof} NY · frá ${s.byrjun}`;
   const kpi = (l, v, sub, c) => `<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${sub}</div></div>`;
@@ -340,17 +376,134 @@ function render() {
   chips("fo", s.opnar, "fo", openTable);
   chips("fs", s.seldar, "fs", soldTable);
   openTable(); soldTable();
+  if (st.view === "bref") stocks();
 }
+
+// ---------- Hlutabréf: eitt graf á bréf; ▲ kaup og ▼ sala hverrar stefnu í lit hennar, lína á milli ----------
+st.view = localStorage.getItem("mtm_view") || "yfirlit";
+let verd = { kind: null, asof: null }, stkCharts = [], stkObs = null;
+async function loadVerd() {
+  if (verd.kind === st.kind && verd.asof === st.idx?.[st.kind]?.[0]?.asof) return;
+  try { verd = await (await fetch(`data/${st.kind}/verd.json?t=` + Date.now(), { cache: "no-store" })).json(); verd.kind = st.kind; }
+  catch (e) { verd = { kind: st.kind, t: [], verð: {} }; }
+  verd.ix = Object.fromEntries(verd.t.map((x, i) => [x, i]));
+}
+const bSelKey = () => "mtm_br_" + st.kind;
+function bSel() {
+  const all = st.snap.stefnur.filter(b => b.nafn !== "Samtals").map(b => b.nafn);
+  try { const v = JSON.parse(localStorage.getItem(bSelKey())); if (Array.isArray(v)) return v.filter(n => all.includes(n)); } catch (e) {}
+  return all;                                                   // sjálfgefið: allar hakaðar
+}
+function setView(v) {
+  st.view = v; localStorage.setItem("mtm_view", v);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("vb").hidden = v !== "bref"; $("vy").hidden = v === "bref";
+  if (v === "bref") stocks(); else { stkCharts.forEach(c => c.destroy()); stkCharts = []; drawCharts(); compare(); }
+}
+function lotsByTicker() {
+  const s = st.snap, by = {};
+  for (const l of s.opnar) (by[l.bréf] ??= []).push({ ...l, opin: true });
+  for (const l of s.seldar) (by[l.bréf] ??= []).push({ ...l, opin: false });
+  return by;
+}
+async function stocks() {
+  await loadVerd();
+  const s = st.snap, col = Object.fromEntries(s.stefnur.map(b => [b.nafn, b.litur])), sel = new Set(bSel());
+  const names = s.stefnur.filter(b => b.nafn !== "Samtals").map(b => b.nafn);
+  $("bcks").innerHTML = names.map(n => `<label class="ck ${sel.has(n) ? "on" : ""}"><input type="checkbox" data-n="${n}" ${sel.has(n) ? "checked" : ""}>` +
+    `<span class="dot" style="background:${col[n]}"></span>${n}</label>`).join("");
+  const by = lotsByTicker(), q = $("bq").value.trim().toUpperCase(), stat = $("bstat").value;
+  let rows = Object.entries(by).map(([tk, ls]) => {
+    const vis = ls.filter(l => sel.has(l.bók));
+    const pnl = vis.reduce((a, l) => a + (l.pnl || 0), 0);
+    const last = vis.reduce((a, l) => [l.söludagur || "", l.kaupdagur || ""].reduce((m, d) => d > m ? d : m, a), "");
+    return { tk, ls, vis, pnl, last, nb: new Set(vis.map(l => l.bók)).size, opin: vis.some(l => l.opin) };
+  }).filter(r => r.vis.length && (!q || r.tk.includes(q)) && (stat !== "opin" || r.opin) && (stat !== "seld" || !r.opin));
+  const so = $("bsort").value;
+  rows.sort(so === "mest" ? (a, b) => b.pnl - a.pnl : so === "minnst" ? (a, b) => a.pnl - b.pnl
+          : so === "flestar" ? (a, b) => b.nb - a.nb || b.last.localeCompare(a.last) : so === "abc" ? (a, b) => a.tk.localeCompare(b.tk)
+          : (a, b) => b.last.localeCompare(a.last) || a.tk.localeCompare(b.tk));
+  const sm = rows.every(r => small(r.pnl));
+  $("bnote").textContent = `${rows.length} bréf · P&L samtals valinna stefna ${money(rows.reduce((a, r) => a + r.pnl, 0), sm)} · ` +
+    "▲ kaup (opnun), ▼ sala (raunverð; tími innan dags áætlaður), hringur = opin staða. Gröfin teiknast þegar þú skrunar að þeim.";
+  stkCharts.forEach(c => c.destroy()); stkCharts = [];
+  stkObs?.disconnect();
+  stkObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { stkObs.unobserve(e.target); drawStock(e.target); } }), { rootMargin: "300px" });
+  $("blist").innerHTML = rows.map(r => {
+    const per = {};
+    for (const l of r.vis) { const p = per[l.bók] ??= { opin: 0, seld: 0, ó: 0, i: 0 }; if (l.opin) { p.opin++; p.ó += l.pnl || 0; } else { p.seld++; p.i += l.pnl || 0; } }
+    const tr = Object.entries(per).sort((a, b) => (b[1].ó + b[1].i) - (a[1].ó + a[1].i)).map(([n, p]) =>
+      `<tr><td><span class="dot" style="background:${col[n]}"></span>${n}<div class="lots">${p.opin ? p.opin + " opin" : ""}${p.opin && p.seld ? " · " : ""}${p.seld ? p.seld + " seld" : ""}</div></td>` +
+      `<td class="${cls(p.ó)}">${p.opin ? money(p.ó, sm) : "–"}</td><td class="${cls(p.i)}">${p.seld ? money(p.i, sm) : "–"}</td><td class="${cls(p.ó + p.i)}"><b>${money(p.ó + p.i, sm)}</b></td></tr>`).join("");
+    const nb = Object.keys(per).length;
+    return `<div class="card stk"><h2><span>${r.tk}</span><span class="tot ${cls(r.pnl)}">${money(r.pnl, sm)}</span></h2>` +
+      `<div class="chart"><canvas data-tk="${r.tk}"></canvas></div>` +
+      `<div class="tw"><table><thead><tr><th>Stefna</th><th>Óinnleyst</th><th>Innleyst</th><th>Samtals</th></tr></thead><tbody>${tr}` +
+      (nb > 1 ? `<tr class="tot"><td>Samtals</td><td class="${cls(Object.values(per).reduce((a, p) => a + p.ó, 0))}">${money(Object.values(per).reduce((a, p) => a + p.ó, 0), sm)}</td>` +
+        `<td class="${cls(Object.values(per).reduce((a, p) => a + p.i, 0))}">${money(Object.values(per).reduce((a, p) => a + p.i, 0), sm)}</td><td class="${cls(r.pnl)}"><b>${money(r.pnl, sm)}</b></td></tr>` : "") +
+      `</tbody></table></div></div>`;
+  }).join("") || '<div class="empty">Ekkert bréf passar við valið.</div>';
+  $("blist").querySelectorAll("canvas").forEach(c => stkObs.observe(c));
+}
+function drawStock(cv) {
+  const tk = cv.dataset.tk, s = st.snap, px = verd.verð[tk];
+  if (!px) { cv.parentElement.innerHTML = '<div class="empty">Engin verðgögn.</div>'; return; }
+  const sel = new Set(bSel()), col = Object.fromEntries(s.stefnur.map(b => [b.nafn, b.litur])), t = verd.t;
+  const dayIdx = {}; t.forEach((x, i) => (dayIdx[x.slice(0, 10)] ??= []).push(i));
+  // aðeins tímabilið sem skiptir máli: frá 2 dögum fyrir fyrstu kaup til enda
+  const lots = lotsByTicker()[tk].filter(l => sel.has(l.bók));
+  const d0 = lots.map(l => l.kaupdagur).sort()[0], days = Object.keys(dayIdx);
+  const from = dayIdx[days[Math.max(0, days.findIndex(d => d >= d0) - 2)]]?.[0] ?? 0;
+  const lab = t.slice(from), P = px.slice(from);
+  const ds = [{ label: tk, data: P, borderColor: css("--ink2"), backgroundColor: css("--ink2"), borderWidth: 1.4, order: 9, pointRadius: 0 }];
+  const by = {};
+  for (const l of lots) {
+    const ie = dayIdx[l.kaupdagur]?.[0];
+    if (ie == null) continue;
+    let ix = lab.length - 1, yx = P[ix];
+    if (!l.opin) {                                               // sala: bar söludags með verð næst söluverði
+      const cand = (dayIdx[l.söludagur] || []).filter(i => i >= from);
+      ix = cand.length ? cand.reduce((b, i) => Math.abs(px[i] - l.söluverð) < Math.abs(px[b] - l.söluverð) ? i : b) - from : ix;
+      yx = l.söluverð;
+    }
+    (by[l.bók] ??= []).push({ x: lab[ie - from], y: l.kaupverð, k: "kaup", l }, { x: lab[ix], y: yx, k: l.opin ? "opin" : "sala", l }, { x: lab[ix], y: null });
+  }
+  for (const [n, pts] of Object.entries(by)) {
+    ds.push({ label: n, data: pts, borderColor: col[n], backgroundColor: col[n], borderWidth: 1.5, borderDash: [4, 3], spanGaps: false,
+              pointStyle: pts.map(p => p.k === "opin" ? "circle" : "triangle"), pointRotation: pts.map(p => p.k === "sala" ? 180 : 0),
+              pointRadius: pts.map(p => p.k ? 6 : 0), pointHoverRadius: pts.map(p => p.k ? 8 : 0),
+              pointBackgroundColor: pts.map(p => p.k === "opin" ? css("--card") : col[n]), pointBorderColor: col[n], pointBorderWidth: 2 });
+  }
+  ELS["stk_" + tk] = cv;
+  const o = baseOpts(v => "$" + (+v).toFixed(2), lab, "stk_" + tk);
+  o.plugins.news = false;
+  o.interaction = { mode: "nearest", intersect: true };
+  o.plugins.legend.display = false;
+  o.plugins.tooltip.callbacks = {
+    title: it => it[0].raw?.k ? `${it[0].dataset.label} · ${{ kaup: "kaup", sala: "sala", opin: "opin staða" }[it[0].raw.k]}` : lab[it[0].dataIndex] + " NY",
+    label: c => { const r = c.raw; if (!r?.k) return ` ${tk}: $${(+c.parsed.y).toFixed(2)}`;
+      const l = r.l; return r.k === "kaup" ? ` ${l.kaupdagur} á $${l.kaupverð} · ${l.magn} stk`
+        : r.k === "sala" ? ` ${l.söludagur} á $${l.söluverð} (${l.útganga || "sala"}) · ${money(l.pnl, true)} (${pct(l.pct)})`
+        : ` síðast $${l.síðast} · ${money(l.pnl, true)} (${pct(l.pct)})`; } };
+  o.plugins.tooltip.filter = (it, i, all) => all.some(a => a.raw?.k) ? !!it.raw?.k : true;
+  stkCharts.push(new Chart(cv, { type: "line", data: { labels: lab, datasets: ds }, options: o }));
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setView(b.dataset.v));
+$("bcks").onchange = e => { const n = e.target.dataset.n; if (!n) return; const v = new Set(bSel());
+  e.target.checked ? v.add(n) : v.delete(n); localStorage.setItem(bSelKey(), JSON.stringify([...v])); stocks(); };
+$("ball").onclick = () => { localStorage.removeItem(bSelKey()); stocks(); };
+$("bnone").onclick = () => { localStorage.setItem(bSelKey(), "[]"); stocks(); };
+$("bq").oninput = () => stocks(); $("bsort").onchange = () => stocks(); $("bstat").onchange = () => stocks();
 
 function dayTicks(t, cid = "c1", lo = 0, hi = t.length - 1) {
   const firsts = []; let prev = "";
   t.forEach((x, i) => { const d = x.slice(0, 10); if (d !== prev) { firsts.push(i); prev = d; } });
   const vis = firsts.filter(i => i >= lo && i <= hi);
-  const fit = Math.max(2, Math.floor(($(cid).parentElement.clientWidth - 60) / 42));   // ~42 px á merki
+  const fit = Math.max(2, Math.floor(((ELS[cid] || $(cid)).parentElement.clientWidth - 60) / 42));   // ~42 px á merki
   const step = Math.ceil(vis.length / fit);
   return { firsts, all: new Set(firsts), lab: new Set(vis.filter((_, j) => (vis.length - 1 - j) % step === 0)) };
 }
-const TICKS = {};
+const TICKS = {}, ELS = {};                                    // ELS: strigar án id (Hlutabréf-gröf)
 
 // Aðdráttur: sleði með tveimur handföngum undir grafinu; velur heila daga, y-ás lagar sig að sýnilegu bili.
 st.zoom = {};
