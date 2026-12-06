@@ -3,19 +3,15 @@
   "dagur": "2026-10-01",
   "mikilvægi": 2,
   "titill": "2 ára krafa −10 pt",
-  "texti": "2 ára krafa −10 pt · Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR · Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy · Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI",
+  "texti": "2 ára krafa −10 pt · Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy · Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI · Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR",
   "nánar": "",
   "hlutar": [
    "2 ára krafa −10 pt",
-   "Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR",
    "Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy",
-   "Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI"
+   "Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI",
+   "Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR"
   ],
   "tenglar": [
-   {
-    "texti": "Ræða Michelle W. Bowman",
-    "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261001a.htm"
-   },
    {
     "texti": "Ræða Philip N. Jefferson",
     "url": "https://www.federalreserve.gov/newsevents/speech/jefferson20261001a.htm"
@@ -23,6 +19,10 @@
    {
     "texti": "Ræða Christopher J. Waller",
     "url": "https://www.federalreserve.gov/newsevents/speech/waller20261001a.htm"
+   },
+   {
+    "texti": "Ræða Michelle W. Bowman",
+    "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261001a.htm"
    }
   ],
   "spy": 0.18,
@@ -30,6 +30,28 @@
   "y2": [
    4.88,
    4.78
+  ]
+ },
+ {
+  "dagur": "2026-10-02",
+  "mikilvægi": 0,
+  "titill": "Atvinnutölur sep.: +3 þús. störf, atvinnuleysi 4,2%",
+  "texti": "Atvinnutölur sep.: +3 þús. störf, atvinnuleysi 4,2%",
+  "nánar": "",
+  "hlutar": [
+   "Atvinnutölur sep.: +3 þús. störf, atvinnuleysi 4,2%"
+  ],
+  "tenglar": [
+   {
+    "texti": "Atvinnutölur (FRED)",
+    "url": "https://fred.stlouisfed.org/series/PAYEMS"
+   }
+  ],
+  "spy": 0.74,
+  "d2y": 5,
+  "y2": [
+   4.78,
+   4.83
   ]
  },
  {
@@ -55,19 +77,46 @@
   ]
  },
  {
+  "dagur": "2026-10-13",
+  "mikilvægi": 0,
+  "titill": "Uppgjör JPM (fyrir opnun): EPS 5,75 vs 5,94 spá (−3%) · JPM −0,9%",
+  "texti": "Uppgjör JPM (fyrir opnun): EPS 5,75 vs 5,94 spá (−3%) · JPM −0,9%",
+  "nánar": "",
+  "hlutar": [
+   "Uppgjör JPM (fyrir opnun): EPS 5,75 vs 5,94 spá (−3%) · JPM −0,9%"
+  ],
+  "tenglar": [
+   {
+    "texti": "JPM (Yahoo)",
+    "url": "https://finance.yahoo.com/quote/JPM"
+   }
+  ],
+  "spy": -0.01,
+  "d2y": -1,
+  "y2": [
+   4.8,
+   4.79
+  ]
+ },
+ {
   "dagur": "2026-10-14",
   "mikilvægi": 1,
   "titill": "SPY −1,1%",
-  "texti": "SPY −1,1% · Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank",
+  "texti": "SPY −1,1% · Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank · CPI sep.: +0,6% m/m, kjarni +0,3%",
   "nánar": "",
   "hlutar": [
    "SPY −1,1%",
-   "Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank"
+   "Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank",
+   "CPI sep.: +0,6% m/m, kjarni +0,3%"
   ],
   "tenglar": [
    {
     "texti": "Ræða Michelle W. Bowman",
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261014a.htm"
+   },
+   {
+    "texti": "CPI (FRED)",
+    "url": "https://fred.stlouisfed.org/series/CPIAUCSL"
    }
   ],
   "spy": -1.08,
@@ -75,6 +124,33 @@
   "y2": [
    4.79,
    4.82
+  ]
+ },
+ {
+  "dagur": "2026-10-15",
+  "mikilvægi": 0,
+  "titill": "PPI sep.: +1,4% m/m",
+  "texti": "PPI sep.: +1,4% m/m · Smásala sep.: +0,8% m/m",
+  "nánar": "",
+  "hlutar": [
+   "PPI sep.: +1,4% m/m",
+   "Smásala sep.: +0,8% m/m"
+  ],
+  "tenglar": [
+   {
+    "texti": "PPI (FRED)",
+    "url": "https://fred.stlouisfed.org/series/PPIFIS"
+   },
+   {
+    "texti": "Smásala (FRED)",
+    "url": "https://fred.stlouisfed.org/series/RSAFS"
+   }
+  ],
+  "spy": 0.28,
+  "d2y": -5,
+  "y2": [
+   4.82,
+   4.77
   ]
  },
  {
@@ -98,13 +174,24 @@
   "dagur": "2026-10-22",
   "mikilvægi": 3,
   "titill": "SPY −1,2%",
-  "texti": "SPY −1,2% · 2 ára krafa −16 pt",
+  "texti": "SPY −1,2% · 2 ára krafa −16 pt · Uppgjör META (eftir lokun 21. okt.): EPS 3,83 vs 5,42 spá (−29%) · META −7,0% · Uppgjör TSLA (eftir lokun 21. okt.): EPS 0,48 vs 0,45 spá (+6%) · TSLA −3,1%",
   "nánar": "",
   "hlutar": [
    "SPY −1,2%",
-   "2 ára krafa −16 pt"
+   "2 ára krafa −16 pt",
+   "Uppgjör META (eftir lokun 21. okt.): EPS 3,83 vs 5,42 spá (−29%) · META −7,0%",
+   "Uppgjör TSLA (eftir lokun 21. okt.): EPS 0,48 vs 0,45 spá (+6%) · TSLA −3,1%"
   ],
-  "tenglar": [],
+  "tenglar": [
+   {
+    "texti": "META (Yahoo)",
+    "url": "https://finance.yahoo.com/quote/META"
+   },
+   {
+    "texti": "TSLA (Yahoo)",
+    "url": "https://finance.yahoo.com/quote/TSLA"
+   }
+  ],
   "spy": -1.18,
   "d2y": -16,
   "y2": [
@@ -142,12 +229,33 @@
   "dagur": "2026-10-29",
   "mikilvægi": 1,
   "titill": "2 ára krafa −6 pt",
-  "texti": "2 ára krafa −6 pt",
+  "texti": "2 ára krafa −6 pt · Kjarna-PCE sep.: +0,3% m/m (3,1% á ári) · VLF Q3: 4,3% árshraði · Uppgjör MSFT (eftir lokun 28. okt.): EPS 4,89 vs 4,72 spá (+4%) · MSFT −0,2% · Uppgjör GOOGL (eftir lokun 28. okt.): EPS 2,12 vs 3,01 spá (−30%) · GOOGL −12,6%",
   "nánar": "",
   "hlutar": [
-   "2 ára krafa −6 pt"
+   "2 ára krafa −6 pt",
+   "Kjarna-PCE sep.: +0,3% m/m (3,1% á ári)",
+   "VLF Q3: 4,3% árshraði",
+   "Uppgjör MSFT (eftir lokun 28. okt.): EPS 4,89 vs 4,72 spá (+4%) · MSFT −0,2%",
+   "Uppgjör GOOGL (eftir lokun 28. okt.): EPS 2,12 vs 3,01 spá (−30%) · GOOGL −12,6%"
   ],
-  "tenglar": [],
+  "tenglar": [
+   {
+    "texti": "Kjarna-PCE (FRED)",
+    "url": "https://fred.stlouisfed.org/series/PCEPILFE"
+   },
+   {
+    "texti": "VLF (FRED)",
+    "url": "https://fred.stlouisfed.org/series/GDPC1"
+   },
+   {
+    "texti": "MSFT (Yahoo)",
+    "url": "https://finance.yahoo.com/quote/MSFT"
+   },
+   {
+    "texti": "GOOGL (Yahoo)",
+    "url": "https://finance.yahoo.com/quote/GOOGL"
+   }
+  ],
   "spy": -0.38,
   "d2y": -6,
   "y2": [
@@ -159,17 +267,45 @@
   "dagur": "2026-10-30",
   "mikilvægi": 2,
   "titill": "SPY −1,8%",
-  "texti": "SPY −1,8%",
+  "texti": "SPY −1,8% · Uppgjör AMZN (eftir lokun 29. okt.): EPS 1,89 vs 1,96 spá (−3%) · AMZN −1,4%",
   "nánar": "",
   "hlutar": [
-   "SPY −1,8%"
+   "SPY −1,8%",
+   "Uppgjör AMZN (eftir lokun 29. okt.): EPS 1,89 vs 1,96 spá (−3%) · AMZN −1,4%"
   ],
-  "tenglar": [],
+  "tenglar": [
+   {
+    "texti": "AMZN (Yahoo)",
+    "url": "https://finance.yahoo.com/quote/AMZN"
+   }
+  ],
   "spy": -1.77,
   "d2y": -5,
   "y2": [
    4.61,
    4.56
+  ]
+ },
+ {
+  "dagur": "2026-11-03",
+  "mikilvægi": 0,
+  "titill": "Uppgjör AAPL (eftir lokun 2. nóv.): EPS 2,10 vs 1,98 spá (+6%) · AAPL −1,9%",
+  "texti": "Uppgjör AAPL (eftir lokun 2. nóv.): EPS 2,10 vs 1,98 spá (+6%) · AAPL −1,9%",
+  "nánar": "",
+  "hlutar": [
+   "Uppgjör AAPL (eftir lokun 2. nóv.): EPS 2,10 vs 1,98 spá (+6%) · AAPL −1,9%"
+  ],
+  "tenglar": [
+   {
+    "texti": "AAPL (Yahoo)",
+    "url": "https://finance.yahoo.com/quote/AAPL"
+   }
+  ],
+  "spy": 0.3,
+  "d2y": 2,
+  "y2": [
+   4.59,
+   4.61
   ]
  },
  {
@@ -208,6 +344,28 @@
   ]
  },
  {
+  "dagur": "2026-11-06",
+  "mikilvægi": 0,
+  "titill": "Atvinnutölur okt.: +144 þús. störf, atvinnuleysi 4,1%",
+  "texti": "Atvinnutölur okt.: +144 þús. störf, atvinnuleysi 4,1%",
+  "nánar": "",
+  "hlutar": [
+   "Atvinnutölur okt.: +144 þús. störf, atvinnuleysi 4,1%"
+  ],
+  "tenglar": [
+   {
+    "texti": "Atvinnutölur (FRED)",
+    "url": "https://fred.stlouisfed.org/series/PAYEMS"
+   }
+  ],
+  "spy": 0.31,
+  "d2y": 5,
+  "y2": [
+   4.46,
+   4.51
+  ]
+ },
+ {
   "dagur": "2026-11-09",
   "mikilvægi": 2,
   "titill": "SPY +2,4%",
@@ -233,7 +391,8 @@
   "hlutar": [
    "2 ára krafa +17 pt",
    "Ræða: Christopher J. Waller – The Economic Outlook and Some Thoughts on Labor Market Dynamism",
-   "Ræða: Michelle W. Bowman – The U.S. Economy and Considerations for Monetary Policy"
+   "Ræða: Michelle W. Bowman – The U.S. Economy and Considerations for Monetary Policy",
+   "CPI okt.: +0,4% m/m, kjarni +0,3%"
   ],
   "tenglar": [
    {
@@ -243,6 +402,10 @@
    {
     "texti": "Ræða Michelle W. Bowman",
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261110a.htm"
+   },
+   {
+    "texti": "CPI (FRED)",
+    "url": "https://fred.stlouisfed.org/series/CPIAUCSL"
    }
   ],
   "spy": -0.37,
@@ -290,6 +453,28 @@
   ]
  },
  {
+  "dagur": "2026-11-13",
+  "mikilvægi": 0,
+  "titill": "PPI okt.: +0,3% m/m",
+  "texti": "PPI okt.: +0,3% m/m",
+  "nánar": "",
+  "hlutar": [
+   "PPI okt.: +0,3% m/m"
+  ],
+  "tenglar": [
+   {
+    "texti": "PPI (FRED)",
+    "url": "https://fred.stlouisfed.org/series/PPIFIS"
+   }
+  ],
+  "spy": -0.36,
+  "d2y": 2,
+  "y2": [
+   4.86,
+   4.88
+  ]
+ },
+ {
   "dagur": "2026-11-16",
   "mikilvægi": 2,
   "titill": "SPY −1,9%",
@@ -321,16 +506,21 @@
   "dagur": "2026-11-17",
   "mikilvægi": 1,
   "titill": "SPY −1,0%",
-  "texti": "SPY −1,0% · Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets",
+  "texti": "SPY −1,0% · Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets · Smásala okt.: +0,2% m/m",
   "nánar": "",
   "hlutar": [
    "SPY −1,0%",
-   "Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets"
+   "Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets",
+   "Smásala okt.: +0,2% m/m"
   ],
   "tenglar": [
    {
     "texti": "Ræða Christopher J. Waller",
     "url": "https://www.federalreserve.gov/newsevents/speech/waller20261117a.htm"
+   },
+   {
+    "texti": "Smásala (FRED)",
+    "url": "https://fred.stlouisfed.org/series/RSAFS"
    }
   ],
   "spy": -1.01,
@@ -347,12 +537,17 @@
   "texti": "Fundargerð 28. okt.: markaðir verðleggja hækkun í desember og tvær til viðbótar fyrir sumarið 2027; flestir studdu óbreytta vexti í október. Staðfesti það sem var þegar verðlagt.",
   "nánar": "Fundargerð fundarins 28. okt. Flestir studdu óbreytta vexti í október, en markaðir verðlögðu þá þegar hækkun í desember og tvær til viðbótar fyrir sumarið 2027. SPY hreyfðist lítið (−0,3%), þannig að fundargerðin sjálf olli ekki lækkuninni. Stóru lækkunardagarnir 19.–20. nóv. komu á meðan 2 ára krafan féll, og orsök þeirra er óstaðfest.",
   "hlutar": [
-   "Fundargerð FOMC birt"
+   "Fundargerð FOMC birt",
+   "Uppgjör NVDA (eftir lokun 17. nóv.): EPS 2,68 vs 2,48 spá (+8%) · NVDA −2,9%"
   ],
   "tenglar": [
    {
     "texti": "Fundargerð FOMC",
     "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm"
+   },
+   {
+    "texti": "NVDA (Yahoo)",
+    "url": "https://finance.yahoo.com/quote/NVDA"
    }
   ],
   "spy": -0.31,
@@ -432,6 +627,33 @@
   ]
  },
  {
+  "dagur": "2026-11-25",
+  "mikilvægi": 0,
+  "titill": "Kjarna-PCE okt.: +0,3% m/m (3,3% á ári)",
+  "texti": "Kjarna-PCE okt.: +0,3% m/m (3,3% á ári) · VLF Q3: 4,3% árshraði",
+  "nánar": "",
+  "hlutar": [
+   "Kjarna-PCE okt.: +0,3% m/m (3,3% á ári)",
+   "VLF Q3: 4,3% árshraði"
+  ],
+  "tenglar": [
+   {
+    "texti": "Kjarna-PCE (FRED)",
+    "url": "https://fred.stlouisfed.org/series/PCEPILFE"
+   },
+   {
+    "texti": "VLF (FRED)",
+    "url": "https://fred.stlouisfed.org/series/GDPC1"
+   }
+  ],
+  "spy": -0.29,
+  "d2y": -2,
+  "y2": [
+   4.63,
+   4.61
+  ]
+ },
+ {
   "dagur": "2026-11-27",
   "mikilvægi": 2,
   "titill": "SPY +1,6%",
@@ -470,12 +692,18 @@
   "dagur": "2026-12-04",
   "mikilvægi": 2,
   "titill": "SPY −1,5%",
-  "texti": "SPY −1,5%",
+  "texti": "SPY −1,5% · Atvinnutölur nóv.: −6 þús. störf, atvinnuleysi 4,0%",
   "nánar": "",
   "hlutar": [
-   "SPY −1,5%"
+   "SPY −1,5%",
+   "Atvinnutölur nóv.: −6 þús. störf, atvinnuleysi 4,0%"
   ],
-  "tenglar": [],
+  "tenglar": [
+   {
+    "texti": "Atvinnutölur (FRED)",
+    "url": "https://fred.stlouisfed.org/series/PAYEMS"
+   }
+  ],
   "spy": -1.5,
   "d2y": null,
   "y2": null

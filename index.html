@@ -115,7 +115,7 @@
   <div class="asof" id="asof"></div>
   <div class="kpis" id="kpis"></div>
 
-  <div class="note" style="margin:-4px 0 10px">Fréttamerki á gröfum: ◆ stig 1 (vaxtabreyting, SPY ±2,5%, 2 ára ±15 pt) · ▲ stig 2 (Fed-fundir, SPY ±1,5%, 2 ára ±10 pt) · ● stig 3 (SPY ±1%, 2 ára ±6 pt). Smelltu á merki; takkinn efst velur stig.</div>
+  <div class="note" style="margin:-4px 0 10px">Fréttamerki á gröfum: ◆ stig 1 (vaxtabreyting, SPY ±2,5%, 2 ára ±15 pt) · ▲ stig 2 (Fed-fundir, SPY ±1,5%, 2 ára ±10 pt) · ● stig 3 (SPY ±1%, 2 ára ±6 pt) · ○ stig 4 (hagtölur og uppgjör stórfélaga). Smelltu á merki; takkinn efst velur stig.</div>
 
   <div class="card" id="cmp">
     <h2>Samanburður
@@ -174,7 +174,7 @@ const slotName = { opnun: "eftir opnun", midjan: "um miðjan dag", lok: "eftir l
 // ---------- fréttamerki (Viktor 2026-12-06): aðeins dagar sem hreyfðu markaðinn; research/mtm_events.py ----------
 let news = [];
 // stig 1 = mikilvægi 3 (◆), stig 2 = +mikilvægi 2 (▲), stig 3 = +mikilvægi 1 (●); sjálfgefið stig 1
-const NEWS_MODES = { "1": "Fréttir: stig 1", "2": "Fréttir: stig 2", "3": "Fréttir: stig 3", off: "Fréttir: af" };
+const NEWS_MODES = { "1": "Fréttir: stig 1", "2": "Fréttir: stig 2", "3": "Fréttir: stig 3", "4": "Fréttir: stig 4", off: "Fréttir: af" };
 st.newsMode = ({ top: "1", all: "3" })[localStorage.getItem("mtm_news")] || localStorage.getItem("mtm_news") || "1";
 if (!(st.newsMode in NEWS_MODES)) st.newsMode = "1";
 const minImp = () => 4 - +st.newsMode;
@@ -202,7 +202,7 @@ Chart.register({
     for (const { e, i } of newsFor(chart)) {
       const px = x.getPixelForValue(i), y = a.bottom - 7, lvl = e.mikilvægi;
       ctx.save();
-      ctx.strokeStyle = css("--muted"); ctx.globalAlpha = lvl >= 3 ? .4 : lvl === 2 ? .28 : .18; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+      ctx.strokeStyle = css("--muted"); ctx.globalAlpha = lvl >= 3 ? .4 : lvl === 2 ? .28 : lvl === 1 ? .18 : .12; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
       ctx.globalAlpha = 1; ctx.setLineDash([]);
       ctx.fillStyle = e.spy == null ? css("--ink2") : e.spy >= 0 ? css("--good") : css("--bad");
@@ -210,7 +210,11 @@ Chart.register({
       ctx.beginPath();
       if (lvl >= 3) { const r = 6; ctx.moveTo(px, y - r); ctx.lineTo(px + r, y); ctx.lineTo(px, y + r); ctx.lineTo(px - r, y); }
       else if (lvl === 2) { const r = 5.5; ctx.moveTo(px, y - r); ctx.lineTo(px + r, y + r * .7); ctx.lineTo(px - r, y + r * .7); }
-      else ctx.arc(px, y, 3.8, 0, 2 * Math.PI);
+      else if (lvl === 1) ctx.arc(px, y, 3.8, 0, 2 * Math.PI);
+      else {                                                      // stig 4: hringur, holur að innan
+        ctx.arc(px, y, 3.6, 0, 2 * Math.PI); ctx.lineWidth = 2; ctx.strokeStyle = ctx.fillStyle; ctx.stroke();
+        ctx.restore(); hit.push({ px, y, e }); continue;
+      }
       ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       hit.push({ px, y, e });
     }
@@ -227,7 +231,7 @@ Chart.register({
     const e = h.e, d = document.createElement("div");
     d.className = "newspop";
     const m = [e.spy != null ? `SPY ${pct(e.spy, 1)}` : "", e.d2y != null ? `2 ára ${e.d2y > 0 ? "+" : "−"}${Math.abs(e.d2y)} pt` : ""].filter(Boolean).join(" · ");
-    const icon = e.mikilvægi >= 3 ? "◆" : e.mikilvægi === 2 ? "▲" : "●", stig = 4 - Math.max(1, e.mikilvægi);
+    const icon = ["○", "●", "▲", "◆"][Math.min(3, e.mikilvægi)], stig = 4 - Math.min(3, e.mikilvægi);
     d.innerHTML = `<button class="x" aria-label="Loka">×</button><b>${icon} ${e.dagur} · ${e.titill}</b>` +
       `${m ? `<div class="m">${m} · stig ${stig}</div>` : `<div class="m">stig ${stig}</div>`}${e.texti}` +
       `<div><button class="more">Sjá nánar ▾</button></div><div class="det" hidden>${newsDetail(chart, e)}</div>`;
