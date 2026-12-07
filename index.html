@@ -85,6 +85,8 @@
   th:first-child, td:first-child, th.l, td.l { text-align: left; }
   td .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
   .pos { color: var(--good); } .neg { color: var(--bad); }
+  .sell { font-size: 10px; padding: 0 5px; border-radius: 8px; border: 1px solid var(--muted); color: var(--muted); margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+  td .dim { color: var(--muted); font-size: 11px; }
   tr.tot td { font-weight: 700; border-top: 2px solid var(--line); }
   .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink2); border-radius: 999px;
@@ -638,6 +640,10 @@ function table(el, rows, cols, so, redraw) {
   const cell = (c, r) => {
     const v = r[c.k];
     if (c.k === "bók") return `<td class="l"><span class="dot" style="background:${col[v] || "#888"}"></span>${v}</td>`;
+    if (c.k === "bréf" && r.sölumark != null)
+      return `<td class="l">${v}<span class="sell" title="${r.pöntun ? "Opin DAY limit-sala" : "Sala í gangi, ný dagspöntun í næstu keyrslu"} @ $${r.sölumark}">sala</span></td>`;
+    if (c.k === "sölumark") return v == null ? "<td>–</td>" :
+      `<td>${v.toFixed(2)}${r.síðast ? ` <span class="dim">${pct((v / r.síðast - 1) * 100)}</span>` : ""}</td>`;
     if (c.k === "pnl") return `<td class="${cls(v)}">${money(v, sm)}</td>`;
     if (c.k === "pct") return `<td class="${cls(v)}">${pct(v)}</td>`;
     if (typeof v === "number") return `<td>${v.toLocaleString("en-US", { maximumFractionDigits: c.k === "magn" ? 4 : 2, minimumFractionDigits: c.k === "magn" ? 0 : 2 })}</td>`;
@@ -654,10 +660,12 @@ function table(el, rows, cols, so, redraw) {
 
 function openTable() {
   const rows = st.snap.opnar.filter(r => st.fo === "Allar" || r.bók === st.fo);
-  $("nopen").textContent = `(${rows.length})`;
+  const ns = rows.filter(r => r.sölumark != null).length;
+  $("nopen").textContent = `(${rows.length}${ns ? ` · ${ns} með sölupöntun` : ""})`;
   table("to", sortRows(rows, st.so), [
     { k: "bók", h: "Stefna", l: 1 }, { k: "bréf", h: "Bréf", l: 1 }, { k: "pnl", h: "P&L" }, { k: "pct", h: "%" },
-    { k: "kaupdagur", h: "Keypt", l: 1 }, { k: "magn", h: "Magn" }, { k: "kaupverð", h: "Kaupverð" }, { k: "síðast", h: "Síðast" }],
+    { k: "kaupdagur", h: "Keypt", l: 1 }, { k: "magn", h: "Magn" }, { k: "kaupverð", h: "Kaupverð" }, { k: "síðast", h: "Síðast" },
+    { k: "sölumark", h: "Sölumark" }],
     st.so, openTable);
 }
 
