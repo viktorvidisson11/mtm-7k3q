@@ -434,7 +434,7 @@ async function stocks() {
   const U = (v, c) => st.bunit === "pct" ? (c ? pct(v / c * 100) : "–") : money(v, sm);
   const totP = rows.reduce((a, r) => a + r.pnl, 0), totC = rows.reduce((a, r) => a + r.cost, 0);
   $("bnote").textContent = `${rows.length} bréf · P&L samtals valinna stefna ${money(totP, sm)} (${totC ? pct(totP / totC * 100) : "–"} af kaupverði) · ` +
-    "▲ kaup (fylling á opnun), ▼ sala (raunverð; tími innan dags áætlaður), hringur = opin staða. Lína = lokaverð klukkutíma, " +
+    "▲ kaup (fylling á opnun), ▼ sala (raunverð; fyrsti klukkutími sem náði söluverði), hringur = opin staða. Lína = lokaverð klukkutíma, " +
     "grár borði = hámark–lágmark klukkutímans (þess vegna getur kaupverð legið utan línunnar), heil tröppulína í lit stefnu = sölumark (limit) frá því sölupöntun er sett þar til hún fyllist. Gröfin teiknast þegar þú skrunar að þeim.";
   stkCharts.forEach(c => c.destroy()); stkCharts = [];
   stkObs?.disconnect();
@@ -481,9 +481,13 @@ function drawStock(cv) {
     const ie = dayIdx[l.kaupdagur]?.[0];
     if (ie == null) continue;
     let ix = lab.length - 1, yx = P[ix];
-    if (!l.opin) {                                               // sala: bar söludags með verð næst söluverði
+    if (!l.opin) {
+      // sala (limit): fyrsti klukkutími söludags þar sem hámarkið náði söluverði -- þá fylltist hún (2026-12-07: BDX
+      // fylltist 09:31 en lenti áður síðdegis því lokaverð þess bars var næst söluverði). Án sviðs: lokaverð næst söluverði.
       const cand = (dayIdx[l.söludagur] || []).filter(i => i >= from);
-      ix = cand.length ? cand.reduce((b, i) => Math.abs(px[i] - l.söluverð) < Math.abs(px[b] - l.söluverð) ? i : b) - from : ix;
+      const hit = R ? cand.find(i => R[i]?.[0] != null && R[i][0] >= l.söluverð - 0.005) : undefined;
+      ix = hit != null ? hit - from
+        : cand.length ? cand.reduce((b, i) => Math.abs(px[i] - l.söluverð) < Math.abs(px[b] - l.söluverð) ? i : b) - from : ix;
       yx = l.söluverð;
     }
     (by[l.bók] ??= []).push({ x: lab[ie - from], y: l.kaupverð, k: "kaup", l }, { x: lab[ix], y: yx, k: l.opin ? "opin" : "sala", l }, { x: lab[ix], y: null });
