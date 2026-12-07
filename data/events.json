@@ -707,5 +707,19 @@
   "spy": -1.5,
   "d2y": null,
   "y2": null
+ },
+ {
+  "dagur": "2026-12-07",
+  "mikilvægi": 1,
+  "titill": "SPY −1,2%",
+  "texti": "SPY −1,2%",
+  "nánar": "",
+  "hlutar": [
+   "SPY −1,2%"
+  ],
+  "tenglar": [],
+  "spy": -1.18,
+  "d2y": null,
+  "y2": null
  }
 ]
