@@ -435,7 +435,7 @@ async function stocks() {
   const totP = rows.reduce((a, r) => a + r.pnl, 0), totC = rows.reduce((a, r) => a + r.cost, 0);
   $("bnote").textContent = `${rows.length} bréf · P&L samtals valinna stefna ${money(totP, sm)} (${totC ? pct(totP / totC * 100) : "–"} af kaupverði) · ` +
     "▲ kaup (fylling á opnun), ▼ sala (raunverð; tími innan dags áætlaður), hringur = opin staða. Lína = lokaverð klukkutíma, " +
-    "grár borði = hámark–lágmark klukkutímans (þess vegna getur kaupverð legið utan línunnar). Gröfin teiknast þegar þú skrunar að þeim.";
+    "grár borði = hámark–lágmark klukkutímans (þess vegna getur kaupverð legið utan línunnar), heil tröppulína í lit stefnu = sölumark (limit) frá því sölupöntun er sett þar til hún fyllist. Gröfin teiknast þegar þú skrunar að þeim.";
   stkCharts.forEach(c => c.destroy()); stkCharts = [];
   stkObs?.disconnect();
   stkObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { stkObs.unobserve(e.target); drawStock(e.target); } }), { rootMargin: "300px" });
@@ -488,6 +488,14 @@ function drawStock(cv) {
     }
     (by[l.bók] ??= []).push({ x: lab[ie - from], y: l.kaupverð, k: "kaup", l }, { x: lab[ix], y: yx, k: l.opin ? "opin" : "sala", l }, { x: lab[ix], y: null });
   }
+  const SM = verd.sölumörk?.[tk] || {};                         // sölumark (DAY limit) sem tröppulína þar til fyllist
+  for (const [n, [s0, a]] of Object.entries(SM)) {
+    if (!sel.has(n)) continue;
+    const data = lab.map((_, j) => { const k = j + from - s0; return k >= 0 && k < a.length ? a[k] : null; });
+    if (!data.some(v => v != null)) continue;
+    ds.push({ label: n, sm: 1, data, stepped: true, borderColor: col[n], backgroundColor: col[n], borderWidth: 1.6,
+              pointRadius: 0, pointHitRadius: 6, spanGaps: false, order: 5 });
+  }
   for (const [n, pts] of Object.entries(by)) {
     ds.push({ label: n, data: pts, borderColor: col[n], backgroundColor: col[n], borderWidth: 1.5, borderDash: [4, 3], spanGaps: false,
               pointStyle: pts.map(p => p.k === "opin" ? "circle" : "triangle"), pointRotation: pts.map(p => p.k === "sala" ? 180 : 0),
@@ -501,7 +509,8 @@ function drawStock(cv) {
   o.plugins.legend.display = false;
   o.plugins.tooltip.callbacks = {
     title: it => it[0].raw?.k ? `${it[0].dataset.label} · ${{ kaup: "kaup", sala: "sala", opin: "opin staða" }[it[0].raw.k]}` : lab[it[0].dataIndex] + " NY",
-    label: c => { const r = c.raw; if (!r?.k) return ` ${tk}: $${(+c.parsed.y).toFixed(2)}`;
+    label: c => { const r = c.raw; if (c.dataset.sm) return ` ${c.dataset.label} sölumark: $${(+c.parsed.y).toFixed(2)}`;
+      if (!r?.k) return ` ${tk}: $${(+c.parsed.y).toFixed(2)}`;
       const l = r.l; return r.k === "kaup" ? ` ${l.kaupdagur} á $${l.kaupverð} · ${l.magn} stk`
         : r.k === "sala" ? ` ${l.söludagur} á $${l.söluverð} (${l.útganga || "sala"}) · ${money(l.pnl, true)} (${pct(l.pct)})`
         : ` síðast $${l.síðast} · ${money(l.pnl, true)} (${pct(l.pct)})`; } };
