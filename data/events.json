@@ -711,5 +711,29 @@
    4.86,
    4.79
   ]
+ },
+ {
+  "dagur": "2026-12-10",
+  "mikilvægi": 0,
+  "titill": "CPI nóv.: −0,1% m/m, kjarni +0,2%",
+  "texti": "CPI nóv.: −0,1% m/m, kjarni +0,2% · Uppgjör AVGO (eftir lokun 9. des.): EPS 3,91 vs 3,83 spá (+2%) · AVGO +7,9%",
+  "nánar": "",
+  "hlutar": [
+   "CPI nóv.: −0,1% m/m, kjarni +0,2%",
+   "Uppgjör AVGO (eftir lokun 9. des.): EPS 3,91 vs 3,83 spá (+2%) · AVGO +7,9%"
+  ],
+  "tenglar": [
+   {
+    "texti": "CPI (FRED)",
+    "url": "https://fred.stlouisfed.org/series/CPIAUCSL"
+   },
+   {
+    "texti": "AVGO (Yahoo)",
+    "url": "https://finance.yahoo.com/quote/AVGO"
+   }
+  ],
+  "spy": -0.39,
+  "d2y": null,
+  "y2": null
  }
 ]
