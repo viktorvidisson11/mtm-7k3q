@@ -697,6 +697,7 @@ function soldTable() {
 
 // ---------- samanburður (Viktor 2026-12-06) ----------
 st.cpart = "samtals";
+st.cs = { k: "p", d: -1 };                                         // röðun samanburðartöflu
 let c3;
 const selKey = () => "mtm_cmp_" + st.kind;
 const getSel = () => new Set(JSON.parse(localStorage.getItem(selKey()) || "[]"));
@@ -761,20 +762,27 @@ function compare() {
     const op = (cur[b.nafn][n] - c0) / b.fé * 100, os = (f.spy_tr[n] / f.spy_tr[bb] - 1) * 100;
     const k = riskStats(cur[b.nafn], b.fé, bb);
     return { n: b.nafn, c: b.litur, usd: dl, p: last(r), dd: dd(r), ex: op - os, d: t[bb].slice(0, 10), op, os, ...k }; })
-    .sort((a, b) => b.p - a.p);
+  ;
+  // röðun eftir hvaða dálki sem er (Viktor 2026-12-11): smella á haus, aftur = öfug röð; tóm gildi alltaf neðst
+  const rs = sortRows(rows, st.cs);
+  const hd = (k, h, title) => `<th data-k="${k}"${k === "n" ? ' class="l"' : ""}${title ? ` title="${title}"` : ""}>${h}${st.cs.k === k ? (st.cs.d > 0 ? " ▲" : " ▼") : ""}</th>`;
   const partName = { samtals: "samtals", óinnleyst: "óinnleyst", innleyst: "innleyst" }[st.cpart];
   $("cbody").innerHTML = `<div class="note" style="margin:0 0 6px">Allt byrjar á 0 við lokun ${t[base].slice(0, 10)} (dagurinn áður en síðasta valda stefnan byrjaði, ${d0}) · ${partName} P&amp;L í % af fé bókar · SPY og ${s.bond} með arði/vöxtum · *Umfram SPY, Sharpe, Beta, Alfa: hver stefna frá eigin byrjun (haltu/smelltu á töluna fyrir dagsetningu) · Sharpe árlegt, alfa yfir tímabilið · stutt saga = mikil óvissa.</div>
-    <div class="tw"><table><thead><tr><th>Stefna</th><th>$</th><th>% af fé</th><th title="Hver stefna frá eigin byrjun á móti SPY (með arði) yfir sama tímabil">Umfram SPY*</th><th>Mesta lækkun</th>
-      <th title="Árlegt Sharpe frá eigin byrjun: meðal dagleg umframávöxtun yfir 2 ára ríkisbréf / staðalfrávik · √252">Sharpe*</th>
-      <th title="Beta á móti SPY (daglegar ávöxtanir frá eigin byrjun)">Beta*</th>
-      <th title="Jensen-alfa yfir tímabilið (ekki árlegt): ávöxtun − rf − beta·(SPY − rf)">Alfa*</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td><span class="dot" style="background:${r.c}"></span>${r.n}</td><td class="${cls(r.usd)}">${money(r.usd, sm)}</td>
+    <div class="tw"><table id="ctab"><thead><tr>${hd("n", "Stefna")}${hd("usd", "$")}${hd("p", "% af fé")}${hd("ex", "Umfram SPY*", "Hver stefna frá eigin byrjun á móti SPY (með arði) yfir sama tímabil")}${hd("dd", "Mesta lækkun")}
+      ${hd("sh", "Sharpe*", "Árlegt Sharpe frá eigin byrjun: meðal dagleg umframávöxtun yfir 2 ára ríkisbréf / staðalfrávik · √252")}
+      ${hd("be", "Beta*", "Beta á móti SPY (daglegar ávöxtanir frá eigin byrjun)")}
+      ${hd("al", "Alfa*", "Jensen-alfa yfir tímabilið (ekki árlegt): ávöxtun − rf − beta·(SPY − rf)")}</tr></thead><tbody>
+    ${rs.map(r => `<tr><td><span class="dot" style="background:${r.c}"></span>${r.n}</td><td class="${cls(r.usd)}">${money(r.usd, sm)}</td>
       <td class="${cls(r.p)}">${pct(r.p)}</td><td class="${cls(r.ex)}" title="Frá lokun ${r.d}: stefna ${pct(r.op)} · SPY ${pct(r.os)}">${pct(r.ex)}</td><td class="${cls(r.dd)}">${r.dd ? pct(r.dd) : "0.00%"}</td>
       <td class="${cls(r.sh)}" title="${r.nd} dagar frá lokun ${r.d}">${num(r.sh)}</td><td>${num(r.be)}</td>
       <td class="${cls(r.al)}" title="${r.nd} dagar frá lokun ${r.d}">${r.al == null ? "–" : pct(r.al)}</td></tr>`).join("")}
     <tr class="tot"><td class="ref"><span class="dot" style="background:#9aa5b1"></span>SPY</td><td></td><td class="${cls(last(spy))}">${pct(last(spy))}</td><td></td><td class="${cls(dd(spy))}">${pct(dd(spy))}</td><td></td><td>1.00</td><td></td></tr>
     <tr><td class="ref"><span class="dot" style="background:#c9a227"></span>2 ára ríkisbréf</td><td></td><td class="${cls(last(bond))}">${pct(last(bond))}</td><td></td><td class="${cls(dd(bond))}">${pct(dd(bond))}</td><td></td><td></td><td></td></tr>
     </tbody></table></div><div class="chart" style="margin-top:10px"><canvas id="c3"></canvas></div>`;
+  $("ctab").querySelector("thead").onclick = e => {
+    const k = e.target.closest("th")?.dataset.k; if (!k) return;
+    st.cs.d = st.cs.k === k ? -st.cs.d : (k === "n" ? 1 : -1); st.cs.k = k; compare();
+  };
   c3 = new Chart($("c3"), { type: "line", data: { labels: lab, datasets: ds }, options: baseOpts(v => pct(v), lab, "c3") });
   addZoom(c3, lab, "c3");
 }
