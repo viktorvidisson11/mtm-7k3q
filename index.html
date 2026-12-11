@@ -727,15 +727,19 @@ function compare() {
   const sm = B.every(b => small(cur[b.nafn][t.length - 1] - (cur[b.nafn][base] ?? 0)));
   const dd = a => { let pk = -Infinity, m = 0; a.forEach(v => { if (v == null) return; pk = Math.max(pk, v); m = Math.min(m, v - pk); }); return m; };
   const rows = B.map(b => { const r = rel(cur[b.nafn], b.fé), dl = cur[b.nafn][t.length - 1] - (cur[b.nafn][base] ?? 0);
-    return { n: b.nafn, c: b.litur, usd: dl, p: last(r), dd: dd(r), ex: last(r) - last(spy) }; })
+    // Umfram SPY frá EIGIN byrjun stefnunnar (Viktor 2026-12-11): núllpunktur = lokun daginn áður en hún byrjaði
+    let j0 = t.findIndex(x => x.slice(0, 10) >= b.byrjun); if (j0 < 0) j0 = t.length - 1;
+    const bb = Math.max(0, j0 - 1), n = t.length - 1, c0 = cur[b.nafn][bb] ?? 0;
+    const op = (cur[b.nafn][n] - c0) / b.fé * 100, os = (f.spy_tr[n] / f.spy_tr[bb] - 1) * 100;
+    return { n: b.nafn, c: b.litur, usd: dl, p: last(r), dd: dd(r), ex: op - os, d: t[bb].slice(0, 10), op, os }; })
     .sort((a, b) => b.p - a.p);
   const partName = { samtals: "samtals", óinnleyst: "óinnleyst", innleyst: "innleyst" }[st.cpart];
-  $("cbody").innerHTML = `<div class="note" style="margin:0 0 6px">Allt byrjar á 0 við lokun ${t[base].slice(0, 10)} (dagurinn áður en síðasta valda stefnan byrjaði, ${d0}) · ${partName} P&amp;L í % af fé bókar · SPY og ${s.bond} með arði/vöxtum.</div>
-    <div class="tw"><table><thead><tr><th>Stefna</th><th>$</th><th>% af fé</th><th>Umfram SPY</th><th>Mesta lækkun</th></tr></thead><tbody>
+  $("cbody").innerHTML = `<div class="note" style="margin:0 0 6px">Allt byrjar á 0 við lokun ${t[base].slice(0, 10)} (dagurinn áður en síðasta valda stefnan byrjaði, ${d0}) · ${partName} P&amp;L í % af fé bókar · SPY og ${s.bond} með arði/vöxtum · *Umfram SPY: hver stefna frá eigin byrjun á móti SPY sama tímabil (haltu/smelltu á töluna fyrir dagsetningu).</div>
+    <div class="tw"><table><thead><tr><th>Stefna</th><th>$</th><th>% af fé</th><th title="Hver stefna frá eigin byrjun á móti SPY (með arði) yfir sama tímabil">Umfram SPY*</th><th>Mesta lækkun</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td><span class="dot" style="background:${r.c}"></span>${r.n}</td><td class="${cls(r.usd)}">${money(r.usd, sm)}</td>
-      <td class="${cls(r.p)}">${pct(r.p)}</td><td class="${cls(r.ex)}">${pct(r.ex)}</td><td class="${cls(r.dd)}">${r.dd ? pct(r.dd) : "0.00%"}</td></tr>`).join("")}
+      <td class="${cls(r.p)}">${pct(r.p)}</td><td class="${cls(r.ex)}" title="Frá lokun ${r.d}: stefna ${pct(r.op)} · SPY ${pct(r.os)}">${pct(r.ex)}</td><td class="${cls(r.dd)}">${r.dd ? pct(r.dd) : "0.00%"}</td></tr>`).join("")}
     <tr class="tot"><td class="ref"><span class="dot" style="background:#9aa5b1"></span>SPY</td><td></td><td class="${cls(last(spy))}">${pct(last(spy))}</td><td></td><td class="${cls(dd(spy))}">${pct(dd(spy))}</td></tr>
-    <tr><td class="ref"><span class="dot" style="background:#c9a227"></span>2 ára ríkisbréf</td><td></td><td class="${cls(last(bond))}">${pct(last(bond))}</td><td class="${cls(last(bond) - last(spy))}">${pct(last(bond) - last(spy))}</td><td class="${cls(dd(bond))}">${pct(dd(bond))}</td></tr>
+    <tr><td class="ref"><span class="dot" style="background:#c9a227"></span>2 ára ríkisbréf</td><td></td><td class="${cls(last(bond))}">${pct(last(bond))}</td><td></td><td class="${cls(dd(bond))}">${pct(dd(bond))}</td></tr>
     </tbody></table></div><div class="chart" style="margin-top:10px"><canvas id="c3"></canvas></div>`;
   c3 = new Chart($("c3"), { type: "line", data: { labels: lab, datasets: ds }, options: baseOpts(v => pct(v), lab, "c3") });
   addZoom(c3, lab, "c3");
