@@ -753,5 +753,24 @@
   "spy": -1.11,
   "d2y": null,
   "y2": null
+ },
+ {
+  "dagur": "2026-12-15",
+  "mikilvægi": 0,
+  "titill": "PPI nóv. birt",
+  "texti": "PPI nóv. birt",
+  "nánar": "",
+  "hlutar": [
+   "PPI nóv. birt"
+  ],
+  "tenglar": [
+   {
+    "texti": "PPI (FRED)",
+    "url": "https://fred.stlouisfed.org/series/PPIFIS"
+   }
+  ],
+  "spy": 0.17,
+  "d2y": null,
+  "y2": null
  }
 ]
