@@ -506,12 +506,12 @@
   "dagur": "2026-11-17",
   "mikilvægi": 1,
   "titill": "SPY −1,0%",
-  "texti": "SPY −1,0% · Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets · Smásala okt.: +0,2% m/m",
+  "texti": "SPY −1,0% · Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets · Smásala okt.: +0,3% m/m",
   "nánar": "",
   "hlutar": [
    "SPY −1,0%",
    "Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets",
-   "Smásala okt.: +0,2% m/m"
+   "Smásala okt.: +0,3% m/m"
   ],
   "tenglar": [
    {
@@ -779,6 +779,25 @@
    }
   ],
   "spy": -1.27,
+  "d2y": null,
+  "y2": null
+ },
+ {
+  "dagur": "2026-12-16",
+  "mikilvægi": 0,
+  "titill": "Smásala nóv.: +0,0% m/m",
+  "texti": "Smásala nóv.: +0,0% m/m",
+  "nánar": "",
+  "hlutar": [
+   "Smásala nóv.: +0,0% m/m"
+  ],
+  "tenglar": [
+   {
+    "texti": "Smásala (FRED)",
+    "url": "https://fred.stlouisfed.org/series/RSAFS"
+   }
+  ],
+  "spy": 0.21,
   "d2y": null,
   "y2": null
  }
