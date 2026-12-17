@@ -809,5 +809,19 @@
   "spy": 1.1,
   "d2y": null,
   "y2": null
+ },
+ {
+  "dagur": "2026-12-17",
+  "mikilvægi": 2,
+  "titill": "SPY +2,0%",
+  "texti": "SPY +2,0%",
+  "nánar": "",
+  "hlutar": [
+   "SPY +2,0%"
+  ],
+  "tenglar": [],
+  "spy": 1.98,
+  "d2y": null,
+  "y2": null
  }
 ]
