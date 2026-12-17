@@ -812,15 +812,15 @@
  },
  {
   "dagur": "2026-12-17",
-  "mikilvægi": 2,
-  "titill": "SPY +2,0%",
-  "texti": "SPY +2,0%",
+  "mikilvægi": 3,
+  "titill": "SPY +2,9%",
+  "texti": "SPY +2,9%",
   "nánar": "",
   "hlutar": [
-   "SPY +2,0%"
+   "SPY +2,9%"
   ],
   "tenglar": [],
-  "spy": 1.98,
+  "spy": 2.94,
   "d2y": null,
   "y2": null
  }
