@@ -3,26 +3,26 @@
   "dagur": "2026-10-01",
   "mikilvægi": 2,
   "titill": "2 ára krafa −10 pt",
-  "texti": "2 ára krafa −10 pt · Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI · Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR · Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy",
+  "texti": "2 ára krafa −10 pt · Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy · Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR · Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI",
   "nánar": "",
   "hlutar": [
    "2 ára krafa −10 pt",
-   "Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI",
+   "Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy",
    "Ræða: Michelle W. Bowman – Modernizing Financial Regulation: Initial Observations from eSLR",
-   "Ræða: Philip N. Jefferson – The U.S. Economy and Monetary Policy"
+   "Ræða: Christopher J. Waller – The Data Version of Godzilla versus Kong: FRED Takes on AI"
   ],
   "tenglar": [
    {
-    "texti": "Ræða Christopher J. Waller",
-    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261001a.htm"
+    "texti": "Ræða Philip N. Jefferson",
+    "url": "https://www.federalreserve.gov/newsevents/speech/jefferson20261001a.htm"
    },
    {
     "texti": "Ræða Michelle W. Bowman",
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261001a.htm"
    },
    {
-    "texti": "Ræða Philip N. Jefferson",
-    "url": "https://www.federalreserve.gov/newsevents/speech/jefferson20261001a.htm"
+    "texti": "Ræða Christopher J. Waller",
+    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261001a.htm"
    }
   ],
   "spy": 0.18,
@@ -807,20 +807,23 @@
    }
   ],
   "spy": 1.1,
-  "d2y": null,
-  "y2": null
+  "d2y": 4,
+  "y2": [
+   4.67,
+   4.71
+  ]
  },
  {
   "dagur": "2026-12-17",
   "mikilvægi": 3,
-  "titill": "SPY +2,9%",
-  "texti": "SPY +2,9%",
+  "titill": "SPY +3,3%",
+  "texti": "SPY +3,3%",
   "nánar": "",
   "hlutar": [
-   "SPY +2,9%"
+   "SPY +3,3%"
   ],
   "tenglar": [],
-  "spy": 2.94,
+  "spy": 3.3,
   "d2y": null,
   "y2": null
  }
