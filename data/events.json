@@ -817,13 +817,37 @@
   "dagur": "2026-12-17",
   "mikilvægi": 3,
   "titill": "SPY +3,3%",
-  "texti": "SPY +3,3%",
+  "texti": "SPY +3,3% · 2 ára krafa +10 pt",
   "nánar": "",
   "hlutar": [
-   "SPY +3,3%"
+   "SPY +3,3%",
+   "2 ára krafa +10 pt"
   ],
   "tenglar": [],
   "spy": 3.3,
+  "d2y": 10,
+  "y2": [
+   4.71,
+   4.81
+  ]
+ },
+ {
+  "dagur": "2026-12-18",
+  "mikilvægi": 1,
+  "titill": "SPY +1,1%",
+  "texti": "SPY +1,1% · Ræða: Michelle W. Bowman – Opening Remarks",
+  "nánar": "",
+  "hlutar": [
+   "SPY +1,1%",
+   "Ræða: Michelle W. Bowman – Opening Remarks"
+  ],
+  "tenglar": [
+   {
+    "texti": "Ræða Michelle W. Bowman",
+    "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261218a.htm"
+   }
+  ],
+  "spy": 1.15,
   "d2y": null,
   "y2": null
  }
