@@ -33,28 +33,6 @@
   ]
  },
  {
-  "dagur": "2026-10-02",
-  "mikilvægi": 0,
-  "titill": "Atvinnutölur sep.: +3 þús. störf, atvinnuleysi 4,2%",
-  "texti": "Atvinnutölur sep.: +3 þús. störf, atvinnuleysi 4,2%",
-  "nánar": "",
-  "hlutar": [
-   "Atvinnutölur sep.: +3 þús. störf, atvinnuleysi 4,2%"
-  ],
-  "tenglar": [
-   {
-    "texti": "Atvinnutölur (FRED)",
-    "url": "https://fred.stlouisfed.org/series/PAYEMS"
-   }
-  ],
-  "spy": 0.74,
-  "d2y": 5,
-  "y2": [
-   4.78,
-   4.83
-  ]
- },
- {
   "dagur": "2026-10-07",
   "mikilvægi": 2,
   "titill": "Fundargerð FOMC birt",
@@ -102,21 +80,16 @@
   "dagur": "2026-10-14",
   "mikilvægi": 1,
   "titill": "SPY −1,1%",
-  "texti": "SPY −1,1% · Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank · CPI sep.: +0,6% m/m, kjarni +0,3%",
+  "texti": "SPY −1,1% · Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank",
   "nánar": "",
   "hlutar": [
    "SPY −1,1%",
-   "Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank",
-   "CPI sep.: +0,6% m/m, kjarni +0,3%"
+   "Ræða: Michelle W. Bowman – Supervisory Modernization After Silicon Valley Bank"
   ],
   "tenglar": [
    {
     "texti": "Ræða Michelle W. Bowman",
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261014a.htm"
-   },
-   {
-    "texti": "CPI (FRED)",
-    "url": "https://fred.stlouisfed.org/series/CPIAUCSL"
    }
   ],
   "spy": -1.08,
@@ -124,33 +97,6 @@
   "y2": [
    4.79,
    4.82
-  ]
- },
- {
-  "dagur": "2026-10-15",
-  "mikilvægi": 0,
-  "titill": "PPI sep.: +1,4% m/m",
-  "texti": "PPI sep.: +1,4% m/m · Smásala sep.: +0,8% m/m",
-  "nánar": "",
-  "hlutar": [
-   "PPI sep.: +1,4% m/m",
-   "Smásala sep.: +0,8% m/m"
-  ],
-  "tenglar": [
-   {
-    "texti": "PPI (FRED)",
-    "url": "https://fred.stlouisfed.org/series/PPIFIS"
-   },
-   {
-    "texti": "Smásala (FRED)",
-    "url": "https://fred.stlouisfed.org/series/RSAFS"
-   }
-  ],
-  "spy": 0.28,
-  "d2y": -5,
-  "y2": [
-   4.82,
-   4.77
   ]
  },
  {
@@ -229,24 +175,14 @@
   "dagur": "2026-10-29",
   "mikilvægi": 1,
   "titill": "2 ára krafa −6 pt",
-  "texti": "2 ára krafa −6 pt · Kjarna-PCE sep.: +0,3% m/m (3,1% á ári) · VLF Q3: 4,3% árshraði · Uppgjör MSFT (eftir lokun 28. okt.): EPS 4,89 vs 4,72 spá (+4%) · MSFT −0,2% · Uppgjör GOOGL (eftir lokun 28. okt.): EPS 2,12 vs 3,01 spá (−30%) · GOOGL −12,6%",
+  "texti": "2 ára krafa −6 pt · Uppgjör MSFT (eftir lokun 28. okt.): EPS 4,89 vs 4,72 spá (+4%) · MSFT −0,2% · Uppgjör GOOGL (eftir lokun 28. okt.): EPS 2,12 vs 3,01 spá (−30%) · GOOGL −12,6%",
   "nánar": "",
   "hlutar": [
    "2 ára krafa −6 pt",
-   "Kjarna-PCE sep.: +0,3% m/m (3,1% á ári)",
-   "VLF Q3: 4,3% árshraði",
    "Uppgjör MSFT (eftir lokun 28. okt.): EPS 4,89 vs 4,72 spá (+4%) · MSFT −0,2%",
    "Uppgjör GOOGL (eftir lokun 28. okt.): EPS 2,12 vs 3,01 spá (−30%) · GOOGL −12,6%"
   ],
   "tenglar": [
-   {
-    "texti": "Kjarna-PCE (FRED)",
-    "url": "https://fred.stlouisfed.org/series/PCEPILFE"
-   },
-   {
-    "texti": "VLF (FRED)",
-    "url": "https://fred.stlouisfed.org/series/GDPC1"
-   },
    {
     "texti": "MSFT (Yahoo)",
     "url": "https://finance.yahoo.com/quote/MSFT"
@@ -344,28 +280,6 @@
   ]
  },
  {
-  "dagur": "2026-11-06",
-  "mikilvægi": 0,
-  "titill": "Atvinnutölur okt.: +144 þús. störf, atvinnuleysi 4,1%",
-  "texti": "Atvinnutölur okt.: +144 þús. störf, atvinnuleysi 4,1%",
-  "nánar": "",
-  "hlutar": [
-   "Atvinnutölur okt.: +144 þús. störf, atvinnuleysi 4,1%"
-  ],
-  "tenglar": [
-   {
-    "texti": "Atvinnutölur (FRED)",
-    "url": "https://fred.stlouisfed.org/series/PAYEMS"
-   }
-  ],
-  "spy": 0.31,
-  "d2y": 5,
-  "y2": [
-   4.46,
-   4.51
-  ]
- },
- {
   "dagur": "2026-11-09",
   "mikilvægi": 2,
   "titill": "SPY +2,4%",
@@ -391,8 +305,7 @@
   "hlutar": [
    "2 ára krafa +17 pt",
    "Ræða: Christopher J. Waller – The Economic Outlook and Some Thoughts on Labor Market Dynamism",
-   "Ræða: Michelle W. Bowman – The U.S. Economy and Considerations for Monetary Policy",
-   "CPI okt.: +0,4% m/m, kjarni +0,3%"
+   "Ræða: Michelle W. Bowman – The U.S. Economy and Considerations for Monetary Policy"
   ],
   "tenglar": [
    {
@@ -402,10 +315,6 @@
    {
     "texti": "Ræða Michelle W. Bowman",
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261110a.htm"
-   },
-   {
-    "texti": "CPI (FRED)",
-    "url": "https://fred.stlouisfed.org/series/CPIAUCSL"
    }
   ],
   "spy": -0.37,
@@ -453,28 +362,6 @@
   ]
  },
  {
-  "dagur": "2026-11-13",
-  "mikilvægi": 0,
-  "titill": "PPI okt.: +0,1% m/m",
-  "texti": "PPI okt.: +0,1% m/m",
-  "nánar": "",
-  "hlutar": [
-   "PPI okt.: +0,1% m/m"
-  ],
-  "tenglar": [
-   {
-    "texti": "PPI (FRED)",
-    "url": "https://fred.stlouisfed.org/series/PPIFIS"
-   }
-  ],
-  "spy": -0.36,
-  "d2y": 2,
-  "y2": [
-   4.86,
-   4.88
-  ]
- },
- {
   "dagur": "2026-11-16",
   "mikilvægi": 2,
   "titill": "SPY −1,9%",
@@ -506,21 +393,16 @@
   "dagur": "2026-11-17",
   "mikilvægi": 1,
   "titill": "SPY −1,0%",
-  "texti": "SPY −1,0% · Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets · Smásala okt.: +0,3% m/m",
+  "texti": "SPY −1,0% · Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets",
   "nánar": "",
   "hlutar": [
    "SPY −1,0%",
-   "Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets",
-   "Smásala okt.: +0,3% m/m"
+   "Ræða: Christopher J. Waller – Considerations at the Intersection of Payments and Tokenized Markets"
   ],
   "tenglar": [
    {
     "texti": "Ræða Christopher J. Waller",
     "url": "https://www.federalreserve.gov/newsevents/speech/waller20261117a.htm"
-   },
-   {
-    "texti": "Smásala (FRED)",
-    "url": "https://fred.stlouisfed.org/series/RSAFS"
    }
   ],
   "spy": -1.01,
@@ -584,11 +466,10 @@
   "dagur": "2026-11-20",
   "mikilvægi": 3,
   "titill": "SPY −3,6%",
-  "texti": "SPY −3,6% · 2 ára krafa −13 pt · Ræða: Christopher J. Waller – Opening Remarks · Ræða: Lisa D. Cook – The U.S. Economy in Global Context",
+  "texti": "SPY −3,6% · Ræða: Christopher J. Waller – Opening Remarks · Ræða: Lisa D. Cook – The U.S. Economy in Global Context",
   "nánar": "",
   "hlutar": [
    "SPY −3,6%",
-   "2 ára krafa −13 pt",
    "Ræða: Christopher J. Waller – Opening Remarks",
    "Ræða: Lisa D. Cook – The U.S. Economy in Global Context"
   ],
@@ -603,11 +484,8 @@
    }
   ],
   "spy": -3.64,
-  "d2y": -13,
-  "y2": [
-   4.76,
-   4.63
-  ]
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-11-23",
@@ -620,125 +498,56 @@
   ],
   "tenglar": [],
   "spy": 4.71,
-  "d2y": 0,
-  "y2": [
-   4.63,
-   4.63
-  ]
- },
- {
-  "dagur": "2026-11-25",
-  "mikilvægi": 0,
-  "titill": "Kjarna-PCE okt.: +0,3% m/m (3,3% á ári)",
-  "texti": "Kjarna-PCE okt.: +0,3% m/m (3,3% á ári) · VLF Q3: 4,3% árshraði",
-  "nánar": "",
-  "hlutar": [
-   "Kjarna-PCE okt.: +0,3% m/m (3,3% á ári)",
-   "VLF Q3: 4,3% árshraði"
-  ],
-  "tenglar": [
-   {
-    "texti": "Kjarna-PCE (FRED)",
-    "url": "https://fred.stlouisfed.org/series/PCEPILFE"
-   },
-   {
-    "texti": "VLF (FRED)",
-    "url": "https://fred.stlouisfed.org/series/GDPC1"
-   }
-  ],
-  "spy": -0.29,
-  "d2y": -2,
-  "y2": [
-   4.63,
-   4.61
-  ]
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-11-27",
   "mikilvægi": 2,
   "titill": "SPY +1,6%",
-  "texti": "SPY +1,6% · 2 ára krafa +8 pt",
+  "texti": "SPY +1,6%",
   "nánar": "",
   "hlutar": [
-   "SPY +1,6%",
-   "2 ára krafa +8 pt"
+   "SPY +1,6%"
   ],
   "tenglar": [],
   "spy": 1.62,
-  "d2y": 8,
-  "y2": [
-   4.61,
-   4.69
-  ]
- },
- {
-  "dagur": "2026-12-01",
-  "mikilvægi": 2,
-  "titill": "2 ára krafa +10 pt",
-  "texti": "2 ára krafa +10 pt",
-  "nánar": "",
-  "hlutar": [
-   "2 ára krafa +10 pt"
-  ],
-  "tenglar": [],
-  "spy": 0.84,
-  "d2y": 10,
-  "y2": [
-   4.74,
-   4.84
-  ]
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-12-04",
   "mikilvægi": 2,
   "titill": "SPY −1,5%",
-  "texti": "SPY −1,5% · 2 ára krafa −7 pt · Atvinnutölur nóv.: −6 þús. störf, atvinnuleysi 4,0%",
+  "texti": "SPY −1,5%",
   "nánar": "",
   "hlutar": [
-   "SPY −1,5%",
-   "2 ára krafa −7 pt",
-   "Atvinnutölur nóv.: −6 þús. störf, atvinnuleysi 4,0%"
+   "SPY −1,5%"
   ],
-  "tenglar": [
-   {
-    "texti": "Atvinnutölur (FRED)",
-    "url": "https://fred.stlouisfed.org/series/PAYEMS"
-   }
-  ],
+  "tenglar": [],
   "spy": -1.5,
-  "d2y": -7,
-  "y2": [
-   4.86,
-   4.79
-  ]
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-12-10",
   "mikilvægi": 3,
   "titill": "SPY −2,9%",
-  "texti": "SPY −2,9% · CPI nóv.: −0,1% m/m, kjarni +0,2% · Uppgjör AVGO (eftir lokun 9. des.): EPS 3,91 vs 3,83 spá (+2%) · AVGO +2,0%",
+  "texti": "SPY −2,9% · Uppgjör AVGO (eftir lokun 9. des.): EPS 3,91 vs 3,83 spá (+2%) · AVGO +2,0%",
   "nánar": "",
   "hlutar": [
    "SPY −2,9%",
-   "CPI nóv.: −0,1% m/m, kjarni +0,2%",
    "Uppgjör AVGO (eftir lokun 9. des.): EPS 3,91 vs 3,83 spá (+2%) · AVGO +2,0%"
   ],
   "tenglar": [
-   {
-    "texti": "CPI (FRED)",
-    "url": "https://fred.stlouisfed.org/series/CPIAUCSL"
-   },
    {
     "texti": "AVGO (Yahoo)",
     "url": "https://finance.yahoo.com/quote/AVGO"
    }
   ],
   "spy": -2.93,
-  "d2y": 0,
-  "y2": [
-   4.78,
-   4.78
-  ]
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-12-14",
@@ -751,94 +560,71 @@
   ],
   "tenglar": [],
   "spy": -1.11,
-  "d2y": -2,
-  "y2": [
-   4.74,
-   4.72
-  ]
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-12-15",
   "mikilvægi": 1,
   "titill": "SPY −1,3%",
-  "texti": "SPY −1,3% · Ræða: Michelle W. Bowman – Introductory Remarks · PPI nóv.: −0,1% m/m",
+  "texti": "SPY −1,3% · Ræða: Michelle W. Bowman – Introductory Remarks",
   "nánar": "",
   "hlutar": [
    "SPY −1,3%",
-   "Ræða: Michelle W. Bowman – Introductory Remarks",
-   "PPI nóv.: −0,1% m/m"
+   "Ræða: Michelle W. Bowman – Introductory Remarks"
   ],
   "tenglar": [
    {
     "texti": "Ræða Michelle W. Bowman",
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261215a.htm"
-   },
-   {
-    "texti": "PPI (FRED)",
-    "url": "https://fred.stlouisfed.org/series/PPIFIS"
    }
   ],
   "spy": -1.27,
-  "d2y": -5,
-  "y2": [
-   4.72,
-   4.67
-  ]
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-12-16",
   "mikilvægi": 1,
   "titill": "SPY +1,1%",
-  "texti": "SPY +1,1% · Ræða: Michelle W. Bowman – Cross Currents in the U.S. Economy and Outlook for Monetary Policy · Smásala nóv.: +0,0% m/m",
+  "texti": "SPY +1,1% · Ræða: Michelle W. Bowman – Cross Currents in the U.S. Economy and Outlook for Monetary Policy",
   "nánar": "",
   "hlutar": [
    "SPY +1,1%",
-   "Ræða: Michelle W. Bowman – Cross Currents in the U.S. Economy and Outlook for Monetary Policy",
-   "Smásala nóv.: +0,0% m/m"
+   "Ræða: Michelle W. Bowman – Cross Currents in the U.S. Economy and Outlook for Monetary Policy"
   ],
   "tenglar": [
    {
     "texti": "Ræða Michelle W. Bowman",
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm"
-   },
-   {
-    "texti": "Smásala (FRED)",
-    "url": "https://fred.stlouisfed.org/series/RSAFS"
    }
   ],
   "spy": 1.1,
-  "d2y": 4,
-  "y2": [
-   4.67,
-   4.71
-  ]
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-12-17",
   "mikilvægi": 3,
   "titill": "SPY +3,3%",
-  "texti": "SPY +3,3% · 2 ára krafa +10 pt",
+  "texti": "SPY +3,3%",
   "nánar": "",
   "hlutar": [
-   "SPY +3,3%",
-   "2 ára krafa +10 pt"
+   "SPY +3,3%"
   ],
   "tenglar": [],
   "spy": 3.3,
-  "d2y": 10,
-  "y2": [
-   4.71,
-   4.81
-  ]
+  "d2y": null,
+  "y2": null
  },
  {
   "dagur": "2026-12-18",
   "mikilvægi": 1,
-  "titill": "SPY +1,1%",
-  "texti": "SPY +1,1% · Ræða: Michelle W. Bowman – Opening Remarks",
+  "titill": "SPY +1,5%",
+  "texti": "SPY +1,5% · Ræða: Michelle W. Bowman – Opening Remarks",
   "nánar": "",
   "hlutar": [
-   "SPY +1,1%",
+   "SPY +1,5%",
    "Ræða: Michelle W. Bowman – Opening Remarks"
   ],
   "tenglar": [
@@ -847,7 +633,7 @@
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261218a.htm"
    }
   ],
-  "spy": 1.15,
+  "spy": 1.48,
   "d2y": null,
   "y2": null
  }
