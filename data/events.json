@@ -874,7 +874,7 @@
     "url": "https://fred.stlouisfed.org/series/GDPC1"
    }
   ],
-  "spy": 0.05,
+  "spy": 0.4,
   "d2y": null,
   "y2": null
  }
