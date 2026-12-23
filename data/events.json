@@ -229,11 +229,11 @@
   "dagur": "2026-10-29",
   "mikilvægi": 1,
   "titill": "2 ára krafa −6 pt",
-  "texti": "2 ára krafa −6 pt · Kjarna-PCE sep.: +0,3% m/m (3,1% á ári) · VLF Q3: 4,3% árshraði · Uppgjör MSFT (eftir lokun 28. okt.): EPS 4,89 vs 4,72 spá (+4%) · MSFT −0,2% · Uppgjör GOOGL (eftir lokun 28. okt.): EPS 2,12 vs 3,01 spá (−30%) · GOOGL −12,6%",
+  "texti": "2 ára krafa −6 pt · Kjarna-PCE sep.: +0,4% m/m (3,2% á ári) · VLF Q3: 4,3% árshraði · Uppgjör MSFT (eftir lokun 28. okt.): EPS 4,89 vs 4,72 spá (+4%) · MSFT −0,2% · Uppgjör GOOGL (eftir lokun 28. okt.): EPS 2,12 vs 3,01 spá (−30%) · GOOGL −12,6%",
   "nánar": "",
   "hlutar": [
    "2 ára krafa −6 pt",
-   "Kjarna-PCE sep.: +0,3% m/m (3,1% á ári)",
+   "Kjarna-PCE sep.: +0,4% m/m (3,2% á ári)",
    "VLF Q3: 4,3% árshraði",
    "Uppgjör MSFT (eftir lokun 28. okt.): EPS 4,89 vs 4,72 spá (+4%) · MSFT −0,2%",
    "Uppgjör GOOGL (eftir lokun 28. okt.): EPS 2,12 vs 3,01 spá (−30%) · GOOGL −12,6%"
@@ -853,5 +853,29 @@
    4.81,
    4.81
   ]
+ },
+ {
+  "dagur": "2026-12-23",
+  "mikilvægi": 0,
+  "titill": "Kjarna-PCE nóv.: +0,2% m/m (3,4% á ári)",
+  "texti": "Kjarna-PCE nóv.: +0,2% m/m (3,4% á ári) · VLF Q3: 4,3% árshraði",
+  "nánar": "",
+  "hlutar": [
+   "Kjarna-PCE nóv.: +0,2% m/m (3,4% á ári)",
+   "VLF Q3: 4,3% árshraði"
+  ],
+  "tenglar": [
+   {
+    "texti": "Kjarna-PCE (FRED)",
+    "url": "https://fred.stlouisfed.org/series/PCEPILFE"
+   },
+   {
+    "texti": "VLF (FRED)",
+    "url": "https://fred.stlouisfed.org/series/GDPC1"
+   }
+  ],
+  "spy": -0.03,
+  "d2y": null,
+  "y2": null
  }
 ]
