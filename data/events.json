@@ -390,18 +390,18 @@
   "nánar": "Waller talaði í London nokkrum tímum áður en október-CPI kom út: hann styður 25 pt hækkun í desember jafnvel þótt verðbólga hjaðni, og vill harðari aðgerðir ef CPI kemur hátt inn. Bowman talaði sama dag á svipuðum nótum. 2 ára krafan fór úr 4,56% í 4,73% þennan dag og náði hámarki 4,88% 13. nóv. Þetta var vendipunkturinn: markaðurinn fór að verðleggja hækkunarferli, ekki eina hækkun.",
   "hlutar": [
    "2 ára krafa +17 pt",
-   "Ræða: Christopher J. Waller – The Economic Outlook and Some Thoughts on Labor Market Dynamism",
    "Ræða: Michelle W. Bowman – The U.S. Economy and Considerations for Monetary Policy",
+   "Ræða: Christopher J. Waller – The Economic Outlook and Some Thoughts on Labor Market Dynamism",
    "CPI okt.: +0,4% m/m, kjarni +0,3%"
   ],
   "tenglar": [
    {
-    "texti": "Ræða Christopher J. Waller",
-    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261110a.htm"
-   },
-   {
     "texti": "Ræða Michelle W. Bowman",
     "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261110a.htm"
+   },
+   {
+    "texti": "Ræða Christopher J. Waller",
+    "url": "https://www.federalreserve.gov/newsevents/speech/waller20261110a.htm"
    },
    {
     "texti": "CPI (FRED)",
