@@ -148,7 +148,7 @@
           <option value="flestar">Flestar stefnur</option><option value="abc">A–Ö</option>
         </select>
         <span class="seg" id="bunit"><button data-u="usd" class="on">$</button><button data-u="pct">%</button></span>
-        <select id="bstat" aria-label="Staða"><option value="">Allar</option><option value="opin">Með opna stöðu</option><option value="seld">Aðeins seldar</option></select>
+        <select id="bstat" aria-label="Staða"><option value="">Allar</option><option value="opin">Með opna stöðu</option><option value="sala">Með opna sölupöntun</option><option value="seld">Aðeins seldar</option></select>
       </div>
       <div class="note" id="bnote"></div>
     </div>
@@ -429,8 +429,8 @@ async function stocks() {
     const vis = ls.filter(l => sel.has(l.bók));
     const pnl = vis.reduce((a, l) => a + (l.pnl || 0), 0), cost = vis.reduce((a, l) => a + l.kaupverð * l.magn, 0);
     const last = vis.reduce((a, l) => [l.söludagur || "", l.kaupdagur || ""].reduce((m, d) => d > m ? d : m, a), "");
-    return { tk, ls, vis, pnl, cost, pc: cost ? pnl / cost * 100 : 0, last, nb: new Set(vis.map(l => l.bók)).size, opin: vis.some(l => l.opin) };
-  }).filter(r => r.vis.length && (!q || r.tk.includes(q)) && (stat !== "opin" || r.opin) && (stat !== "seld" || !r.opin));
+    return { tk, ls, vis, pnl, cost, pc: cost ? pnl / cost * 100 : 0, last, nb: new Set(vis.map(l => l.bók)).size, opin: vis.some(l => l.opin), sala: vis.some(l => l.opin && l.sölumark != null) };
+  }).filter(r => r.vis.length && (!q || r.tk.includes(q)) && (stat !== "opin" || r.opin) && (stat !== "sala" || r.sala) && (stat !== "seld" || !r.opin));
   const so = $("bsort").value;
   rows.sort(so === "mest" ? (a, b) => b.pnl - a.pnl : so === "minnst" ? (a, b) => a.pnl - b.pnl
           : so === "mestp" ? (a, b) => b.pc - a.pc : so === "minnstp" ? (a, b) => a.pc - b.pc
