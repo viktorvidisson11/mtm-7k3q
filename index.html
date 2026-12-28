@@ -320,7 +320,10 @@ function setNewsBtn() { $("nw").textContent = NEWS_MODES[st.newsMode]; }
 // Síðan opnast ALLTAF á nýjustu skyndimynd (bókamerki á heimaskjá geymir gamla slóð); prod/paper úr slóð.
 // Uppfærsla (Viktor 2026-12-06): ⟳-takki, draga niður efst, þegar appið er opnað aftur og á 5 mín fresti.
 let pageSig = null;
-const sig = txt => txt.length + ":" + [...txt].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0);
+const hash = txt => txt.length + ":" + [...txt].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0);
+// útgáfa = stílar + forrit SÍÐUNNAR SEM KEYRIR (ekki nýsótt eintak -- annars sést aldrei að gömul síða úr skyndiminni sé úrelt)
+const codeOf = doc => [...doc.querySelectorAll("style, script:not([src])")].map(e => e.textContent).join("\n");
+const sig = html => hash(codeOf(new DOMParser().parseFromString(html, "text/html")));
 
 async function load() {
   try {
@@ -330,7 +333,7 @@ async function load() {
   if (h.get("k") && st.idx[h.get("k")]) st.kind = h.get("k");
   await loadNews(); setNewsBtn();
   fillSnaps();
-  fetch(location.pathname + "?t=" + Date.now(), { cache: "no-store" }).then(r => r.text()).then(t => pageSig = sig(t)).catch(() => {});
+  pageSig = hash(codeOf(document));
 }
 
 let busy = false;
