@@ -156,6 +156,7 @@
   </div>
   <div id="vy">
   <div class="kpis" id="kpis"></div>
+  <div class="note" id="kpinote" style="margin:-4px 0 12px"></div>
 
   <div class="note" style="margin:-4px 0 10px">Fréttamerki á gröfum: ◆ stig 1 (vaxtabreyting, SPY ±2,5%, 2 ára ±15 pt) · ▲ stig 2 (Fed-fundir, SPY ±1,5%, 2 ára ±10 pt) · ● stig 3 (SPY ±1%, 2 ára ±6 pt) · ○ stig 4 (hagtölur og uppgjör stórfélaga). Smelltu á merki; takkinn efst velur stig.</div>
 
@@ -382,6 +383,7 @@ function render() {
     kpi("Óinnleyst", money(T.óinnleyst, sm), `${T.opnar} opnar lotur`, cls(T.óinnleyst)) +
     kpi("Innleyst", money(T.innleyst, sm), `${T.sölur} sölur${T.vinn != null ? ", " + Math.round(T.vinn * 100) + "% vinn." : ""}`, cls(T.innleyst)) +
     kpi("SPY á sama fé", money(s.spy_sama_fé, sm), `${pct(s.spy_pct)} · kostn. $${Math.round(s.kostnaður).toLocaleString("en-US")}`, cls(s.spy_sama_fé));
+  kpiNote(s, T);
   compare();
   drawCharts();
   stratTable();
@@ -711,6 +713,23 @@ function cmpChecks() {
   const sel = getSel();
   $("cks").innerHTML = st.snap.stefnur.map(b => `<label class="ck ${sel.has(b.nafn) ? "on" : ""}">
     <input type="checkbox" data-n="${b.nafn}" ${sel.has(b.nafn) ? "checked" : ""}><span class="dot" style="background:${b.litur}"></span>${b.nafn}</label>`).join("");
+}
+
+// Viktor 2026-12-29: kassarnir og samanburðartaflan virtust stangast á -- skýra muninn með tölum
+function kpiNote(s, T) {
+  const f = s.ferlar, t = f.t, tot = f.samtals.Samtals, n = t.length - 1;
+  const usd = v => (v < 0 ? "−$" : "+$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const fe = v => "$" + Math.round(v).toLocaleString("en-US");
+  let i0 = t.findIndex(x => x.slice(0, 10) >= T.byrjun); if (i0 < 0) i0 = n;
+  const base = Math.max(0, i0 - 1), before = tot[base] ?? 0, after = tot[n] - before;
+  const split = T.byrjun > s.byrjun && base > 0
+    ? `<br><b>Þar af:</b> fyrir ${T.byrjun} (eldra tímabil, m.a. slitin) <b>${usd(before)}</b> · frá lokun ${t[base].slice(0, 10)} <b>${usd(after)}</b> = summa $-dálksins í töflunni (allar stefnur).`
+    : "";
+  $("kpinote").innerHTML = `<b>Af hverju stemma þessar tölur ekki við töfluna að neðan?</b> Kassarnir sýna <b>allan reikninginn</b> í dollurum frá fyrstu kaupum ${s.byrjun}. `
+    + `Taflan „Samanburður“ byrjar hins vegar á 0 við endurræsingu og sýnir hverja stefnu í % af <b>eigin</b> fé.${split}`
+    + `<br><b>% af fé</b> = Samtals P&amp;L / núverandi fé allra bóka (${fe(T.fé)}). `
+    + `<b>SPY á sama fé</b> = SPY-ávöxtun frá ${s.byrjun} × kostnaðarverð lotna sem eru opnar í dag (${fe(s.kostnaður)}) — gróft viðmið, það fé var ekki allt bundið allan tímann. `
+    + `Réttur SPY-samanburður er dálkurinn <b>„Umfram SPY“</b> í töflunni (hver stefna á móti SPY frá eigin byrjun).`;
 }
 
 function compare() {
