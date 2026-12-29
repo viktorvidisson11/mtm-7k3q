@@ -379,10 +379,31 @@ function period() {
   const s = st.snap, T = s.stefnur.find(b => b.nafn === "Samtals"), t = s.ferlar.t, n = t.length - 1;
   const can = !!(T.byrjun && T.byrjun > s.byrjun);
   const on = can && localStorage.getItem("mtm_per_" + st.kind) !== "0";      // sjálfgefið: frá endurræsingu
-  if (!on) return { on: false, can, R: T.byrjun, P: s.byrjun, base: 0, n };
   let i0 = t.findIndex(x => x.slice(0, 10) >= T.byrjun); if (i0 < 0) i0 = n;
-  return { on: true, can, R: T.byrjun, P: T.byrjun, base: Math.max(0, i0 - 1), n };
+  const rb = Math.max(0, i0 - 1);
+  if (!on) return { on: false, can, R: T.byrjun, P: s.byrjun, base: 0, rb, n };
+  return { on: true, can, R: T.byrjun, P: T.byrjun, base: rb, rb, n };
 }
+// Viktor 2026-12-29: "allur reikningurinn" deildi gömlu tapi (stærra fé fyrir endurræsingu) með núverandi litlu fé -> < −100 %.
+// Fé gamla tímabilsins er ekki skráð; nálgun = mesta kostnaðarverð lota sem bókin hélt samtímis fyrir endurræsingu.
+// % yfir allt tímabilið = P&L fyrir / gamla féð + P&L eftir / núverandi fé (samlagt, ekki margfaldað).
+const oldCapC = {};
+function oldCap(nafn, p) {
+  const key = st.kind + st.snap.asof + nafn; if (key in oldCapC) return oldCapC[key];
+  const lots = [...st.snap.seldar, ...st.snap.opnar].filter(x => x.kaupdagur < p.R && (nafn === "Samtals" || x.bók === nafn));
+  let m = 0;
+  for (const d of new Set(lots.map(x => x.kaupdagur)))
+    m = Math.max(m, lots.filter(x => x.kaupdagur <= d && !(x.söludagur && x.söludagur <= d)).reduce((a, x) => a + x.kaupverð * x.magn, 0));
+  return oldCapC[key] = m;
+}
+// %-ferill (fullur, óskorinn) af $-ferli bókar á völdu tímabili
+function pctSeries(nafn, arr, cap, p) {
+  if (!arr || !cap) return (arr || []).map(() => null);
+  if (p.on || !p.can) { const o = p.on ? (arr[p.base] ?? 0) : 0; return arr.map(v => v == null ? null : (v - o) / cap * 100); }
+  const b = p.rb, oc = oldCap(nafn, p), v0 = arr[b] ?? 0, pre = oc ? v0 / oc * 100 : 0;
+  return arr.map((v, i) => v == null ? null : i <= b ? (oc ? v / oc * 100 : 0) : pre + (v - v0) / cap * 100);
+}
+const pctNow = (b, p) => { const a = pctSeries(b.nafn, st.snap.ferlar.samtals[b.nafn], b.fé, p); return a.length ? a[a.length - 1] : null; };
 // tölur bókar á valda tímabilinu (b = stefna úr s.stefnur)
 function bookView(b, p) {
   if (!p.on) return b;
@@ -403,7 +424,7 @@ function render() {
   const f = s.ferlar, spyP = p.on ? (f.spy_tr[p.n] / f.spy_tr[p.base] - 1) * 100 : s.spy_pct;
   const kpi = (l, v, sub, c) => `<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${sub}</div></div>`;
   $("kpis").innerHTML =
-    kpi("Samtals P&L", money(T.samtals, sm), T.fé ? pct(T.samtals / T.fé * 100) + " af fé" : "", cls(T.samtals)) +
+    kpi("Samtals P&L", money(T.samtals, sm), T.fé ? pct(pctNow(T, p)) + " af fé" : "", cls(T.samtals)) +
     kpi("Óinnleyst", money(T.óinnleyst, sm), `${T.opnar} opnar lotur`, cls(T.óinnleyst)) +
     kpi("Innleyst", money(T.innleyst, sm), `${T.sölur} sölur${T.vinn != null ? ", " + Math.round(T.vinn * 100) + "% vinn." : ""}`, cls(T.innleyst)) +
     (p.on ? kpi("SPY á sama fé", money(spyP / 100 * T.fé, sm), `${pct(spyP)} · á fé $${Math.round(T.fé).toLocaleString("en-US")}`, cls(spyP))
@@ -652,7 +673,7 @@ function drawCharts() {
   c1 = new Chart($("c1"), { type: "line", data: { labels: t, datasets: ds1 }, options: baseOpts(v => money(v, sm), t, "c1") });
   addZoom(c1, t, "c1");
   const ds2 = s.stefnur.filter(b => b.fé > 0).map(b => ({
-    label: b.nafn, data: (tot[b.nafn] || []).map(v => v == null ? null : v / b.fé * 100),
+    label: b.nafn, data: pctSeries(b.nafn, f.samtals[b.nafn], b.fé, p).slice(p.base),
     borderColor: b.litur, backgroundColor: b.litur, borderWidth: b.nafn === "Samtals" ? 3 : 1.8 }));
   ds2.push({ label: "SPY", data: spyC, borderColor: "#9aa5b1", backgroundColor: "#9aa5b1", borderWidth: 1.6, borderDash: [5, 4] });
   c2 && c2.destroy();
@@ -664,7 +685,7 @@ function stratTable() {
   const s = st.snap, p = period(), V = s.stefnur.map(b => bookView(b, p)), sm = V.every(b => small(b.samtals));
   const rows = V.map(b => `<tr class="${b.nafn === "Samtals" ? "tot" : ""}">
     <td><span class="dot" style="background:${b.litur}"></span>${b.nafn}</td>
-    <td class="${cls(b.samtals)}">${money(b.samtals, sm)}</td><td class="${cls(b.samtals)}">${b.fé ? pct(b.samtals / b.fé * 100) : "–"}</td>
+    <td class="${cls(b.samtals)}">${money(b.samtals, sm)}</td><td class="${cls(b.samtals)}">${b.fé ? pct(pctNow(b, p)) : "–"}</td>
     <td class="${cls(b.óinnleyst)}">${money(b.óinnleyst, sm)}</td><td class="${cls(b.innleyst)}">${money(b.innleyst, sm)}</td>
     <td>${b.opnar}</td><td>${b.sölur}</td><td>${b.vinn == null ? "–" : Math.round(b.vinn * 100) + "%"}</td></tr>`).join("");
   $("tb").innerHTML = `<thead><tr><th>Stefna</th><th>Samtals</th><th>% af fé</th><th>Óinnleyst</th><th>Innleyst</th>
@@ -760,7 +781,7 @@ function kpiNote(s, T, p) {
       + `<br><b>% af fé</b> = Samtals P&amp;L / fé allra bóka (${fe(T.fé)}). <b>SPY á sama fé</b> = SPY-ávöxtun (með arði) frá sama núllpunkti × sama fé.`
       + ` Taflan „Samanburður“ sýnir hverja stefnu í % af <b>eigin</b> fé; „Umfram SPY“ er hver stefna frá eigin byrjun.`
     : `<b>Tímabil: allur reikningurinn</b> frá fyrstu kaupum ${s.byrjun}, líka eldra tímabilið og slitin. ${split} Hakaðu í til að sjá aðeins frá endurræsingu.`
-      + `<br><b>% af fé</b> = Samtals P&amp;L / núverandi fé allra bóka (${fe(T.fé)}). <b>SPY á sama fé</b> = SPY-ávöxtun frá ${s.byrjun} × kostnaðarverð lotna sem eru opnar í dag (${fe(s.kostnaður)}) — gróft viðmið.`
+      + `<br><b>% af fé</b> (hér, í samanburði og gröfum) = P&amp;L fyrir endurræsingu / gamla féð + P&amp;L eftir / núverandi fé (${fe(T.fé)}). Gamla féð er ekki skráð og er nálgað með mesta kostnaðarverði lota sem bókin hélt í einu (samtals ${fe(oldCap("Samtals", p))}). <b>SPY á sama fé</b> = SPY-ávöxtun frá ${s.byrjun} × kostnaðarverð lotna sem eru opnar í dag (${fe(s.kostnaður)}) — gróft viðmið.`
       + ` „Umfram SPY“ í samanburðinum er hver stefna frá eigin byrjun.`;
 }
 
@@ -773,10 +794,10 @@ function compare() {
   // núllpunktur = sama tímabil og kassarnir (hak efst): lokun daginn fyrir endurræsingu, eða fyrstu kaup
   const p = period(), base = p.base, off = arr => p.on ? (arr[base] ?? 0) : 0;
   const cur = f[st.cpart], lab = t.slice(base);
-  const rel = (arr, cap) => arr.slice(base).map(v => v == null ? null : (v - off(arr)) / cap * 100);
+  const rel = (arr, cap, nm) => pctSeries(nm, arr, cap, p).slice(base);
   const ret = arr => arr.slice(base).map(v => v == null ? null : (v / arr[base] - 1) * 100);
   const spy = p.on ? ret(f.spy_tr) : f.spy_pct.slice(), bond = ret(f.bond_tr);
-  const ds = B.map(b => ({ label: b.nafn, data: rel(cur[b.nafn], b.fé), borderColor: b.litur, backgroundColor: b.litur,
+  const ds = B.map(b => ({ label: b.nafn, data: rel(cur[b.nafn], b.fé, b.nafn), borderColor: b.litur, backgroundColor: b.litur,
                            borderWidth: b.nafn === "Samtals" ? 3 : 2 }));
   ds.push({ label: "SPY", data: spy, borderColor: "#9aa5b1", backgroundColor: "#9aa5b1", borderWidth: 1.6, borderDash: [5, 4] });
   ds.push({ label: `2 ára ríkisbréf (${s.bond})`, data: bond, borderColor: "#c9a227", backgroundColor: "#c9a227", borderWidth: 1.6, borderDash: [2, 3] });
@@ -808,7 +829,7 @@ function compare() {
              al: be == null ? null : er.reduce((x, v, i) => x + v - be * em[i], 0) * 100, nd: N };
   };
   const num = (v, d = 2) => v == null ? "–" : v.toFixed(d).replace("-", "−");
-  const rows = B.map(b => { const r = rel(cur[b.nafn], b.fé), dl = cur[b.nafn][t.length - 1] - off(cur[b.nafn]);
+  const rows = B.map(b => { const r = rel(cur[b.nafn], b.fé, b.nafn), dl = cur[b.nafn][t.length - 1] - off(cur[b.nafn]);
     // Umfram SPY frá EIGIN byrjun stefnunnar (Viktor 2026-12-11): núllpunktur = lokun daginn áður en hún byrjaði
     let j0 = t.findIndex(x => x.slice(0, 10) >= b.byrjun); if (j0 < 0) j0 = t.length - 1;
     const bb = Math.max(0, j0 - 1), n = t.length - 1, c0 = cur[b.nafn][bb] ?? 0;
@@ -820,7 +841,7 @@ function compare() {
   const rs = sortRows(rows, st.cs);
   const hd = (k, h, title) => `<th data-k="${k}"${k === "n" ? ' class="l"' : ""}${title ? ` title="${title}"` : ""}>${h}${st.cs.k === k ? (st.cs.d > 0 ? " ▲" : " ▼") : ""}</th>`;
   const partName = { samtals: "samtals", óinnleyst: "óinnleyst", innleyst: "innleyst" }[st.cpart];
-  $("cbody").innerHTML = `<div class="note" style="margin:0 0 6px">${p.on ? `Allt byrjar á 0 við lokun ${t[base].slice(0, 10)} (daginn fyrir endurræsingu ${p.R})` : `Allt frá fyrstu kaupum ${p.P} (allur reikningurinn)`} · ${partName} P&amp;L í % af fé bókar · SPY og ${s.bond} með arði/vöxtum · *Umfram SPY, Sharpe, Beta, Alfa: hver stefna frá eigin byrjun (haltu/smelltu á töluna fyrir dagsetningu) · Sharpe árlegt, alfa yfir tímabilið · stutt saga = mikil óvissa.</div>
+  $("cbody").innerHTML = `<div class="note" style="margin:0 0 6px">${p.on ? `Allt byrjar á 0 við lokun ${t[base].slice(0, 10)} (daginn fyrir endurræsingu ${p.R})` : `Allt frá fyrstu kaupum ${p.P} (allur reikningurinn; % fyrir ${p.R} af nálguðu gömlu fé, eftir af núverandi fé)`} · ${partName} P&amp;L í % af fé bókar · SPY og ${s.bond} með arði/vöxtum · *Umfram SPY, Sharpe, Beta, Alfa: hver stefna frá eigin byrjun (haltu/smelltu á töluna fyrir dagsetningu) · Sharpe árlegt, alfa yfir tímabilið · stutt saga = mikil óvissa.</div>
     <div class="tw"><table id="ctab"><thead><tr>${hd("n", "Stefna")}${hd("usd", "$")}${hd("p", "% af fé")}${hd("ex", "Umfram SPY*", "Hver stefna frá eigin byrjun á móti SPY (með arði) yfir sama tímabil")}${hd("dd", "Mesta lækkun")}
       ${hd("sh", "Sharpe*", "Árlegt Sharpe frá eigin byrjun: meðal dagleg umframávöxtun yfir 2 ára ríkisbréf / staðalfrávik · √252")}
       ${hd("be", "Beta*", "Beta á móti SPY (daglegar ávöxtanir frá eigin byrjun)")}
