@@ -396,13 +396,25 @@ function oldCap(nafn, p) {
     m = Math.max(m, lots.filter(x => x.kaupdagur <= d && !(x.söludagur && x.söludagur <= d)).reduce((a, x) => a + x.kaupverð * x.magn, 0));
   return oldCapC[key] = m;
 }
-// %-ferill (fullur, óskorinn) af $-ferli bókar á völdu tímabili
-function pctSeries(nafn, arr, cap, p) {
-  if (!arr || !cap) return (arr || []).map(() => null);
-  if (p.on || !p.can) { const o = p.on ? (arr[p.base] ?? 0) : 0; return arr.map(v => v == null ? null : (v - o) / cap * 100); }
-  const b = p.rb, oc = oldCap(nafn, p), v0 = arr[b] ?? 0, pre = oc ? v0 / oc * 100 : 0;
-  return arr.map((v, i) => v == null ? null : i <= b ? (oc ? v / oc * 100 : 0) : pre + (v - v0) / cap * 100);
+// fé bókar á tímapunkti i: gamla tímabilið -> nálgað gamalt fé; annars skráð fé þess dags (ferlar.fé), annars núverandi
+function capAt(nafn, cap, i, p) {
+  if (p.can && i <= p.rb) return oldCap(nafn, p);
+  return st.snap.ferlar.fé?.[nafn]?.[i] || cap;
 }
+// %-ferill frá vísi `start` (0 þar): summa ΔP&L / fé SEM VAR undir á hverjum tíma (Viktor 2026-12-30: fé breyttist
+// 12-29 þegar nýjar bækur bættust við; að deila öllu með núverandi fé ýkti %)
+function pctFrom(nafn, arr, cap, start, p, zero) {
+  const out = (arr || []).map(() => null);
+  if (!arr || !cap) return out;
+  let acc = 0, prev = zero ? 0 : (arr[start] ?? 0);
+  for (let i = start; i < arr.length; i++) {
+    const v = arr[i]; if (v == null) continue;
+    const c = capAt(nafn, cap, i, p); acc += c ? (v - prev) / c * 100 : 0; prev = v; out[i] = acc;
+  }
+  return out;
+}
+// %-ferill (fullur, óskorinn) af $-ferli bókar á völdu tímabili
+function pctSeries(nafn, arr, cap, p) { return p.on ? pctFrom(nafn, arr, cap, p.base, p) : pctFrom(nafn, arr, cap, 0, p, true); }
 const pctNow = (b, p) => { const a = pctSeries(b.nafn, st.snap.ferlar.samtals[b.nafn], b.fé, p); return a.length ? a[a.length - 1] : null; };
 // tölur bókar á valda tímabilinu (b = stefna úr s.stefnur)
 function bookView(b, p) {
@@ -808,13 +820,14 @@ function compare() {
   // r = ΔP&L/fé, m = SPY m. arði, rf = 2 ára ríkisbréf. Sharpe = meðal(r−rf)/staðalfrávik(r)·√252 (árlegt),
   // beta = cov(r,m)/var(m), alfa = Σ[(r−rf) − beta·(m−rf)] yfir tímabilið (ekki árlegt). < 10 dagar -> –.
   const dayEnd = []; t.forEach((x, i) => { if (i === t.length - 1 || t[i + 1].slice(0, 10) !== x.slice(0, 10)) dayEnd.push(i); });
-  const riskStats = (arr, cap, bb) => {
+  const pp = { ...p, can: false };                                  // frá eigin byrjun: aldrei gamla tímabilið
+  const riskStats = (arr, cap, bb, nm) => {
     const ix = [bb, ...dayEnd.filter(i => i > bb)];
     const r = [], m = [], rf = [];
     for (let q = 1; q < ix.length; q++) {
       const a = ix[q - 1], z = ix[q];
       if (arr[a] == null || arr[z] == null) continue;
-      r.push((arr[z] - arr[a]) / cap); m.push(f.spy_tr[z] / f.spy_tr[a] - 1); rf.push(f.bond_tr[z] / f.bond_tr[a] - 1);
+      r.push((arr[z] - arr[a]) / capAt(nm, cap, z, pp)); m.push(f.spy_tr[z] / f.spy_tr[a] - 1); rf.push(f.bond_tr[z] / f.bond_tr[a] - 1);
     }
     const N = r.length;
     if (N < 10) return { sh: null, be: null, al: null, nd: N };
@@ -833,8 +846,8 @@ function compare() {
     // Umfram SPY frá EIGIN byrjun stefnunnar (Viktor 2026-12-11): núllpunktur = lokun daginn áður en hún byrjaði
     let j0 = t.findIndex(x => x.slice(0, 10) >= b.byrjun); if (j0 < 0) j0 = t.length - 1;
     const bb = Math.max(0, j0 - 1), n = t.length - 1, c0 = cur[b.nafn][bb] ?? 0;
-    const op = (cur[b.nafn][n] - c0) / b.fé * 100, os = (f.spy_tr[n] / f.spy_tr[bb] - 1) * 100;
-    const k = riskStats(cur[b.nafn], b.fé, bb);
+    const op = pctFrom(b.nafn, cur[b.nafn], b.fé, bb, pp)[n] ?? 0, os = (f.spy_tr[n] / f.spy_tr[bb] - 1) * 100;
+    const k = riskStats(cur[b.nafn], b.fé, bb, b.nafn);
     return { n: b.nafn, c: b.litur, by: b.byrjun, usd: dl, p: last(r), dd: dd(r), ex: op - os, d: t[bb].slice(0, 10), op, os, ...k }; })
   ;
   // röðun eftir hvaða dálki sem er (Viktor 2026-12-11): smella á haus, aftur = öfug röð; tóm gildi alltaf neðst
