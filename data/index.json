@@ -1,6 +1,13 @@
 {
  "prod": [
   {
+   "skrá": "2026-12-31_opnun.json",
+   "dagur": "2026-12-31",
+   "gluggi": "opnun",
+   "asof": "2026-12-31 09:30",
+   "samtals": -12.03
+  },
+  {
    "skrá": "2026-12-30_lok.json",
    "dagur": "2026-12-30",
    "gluggi": "lok",
@@ -366,6 +373,13 @@
   }
  ],
  "paper": [
+  {
+   "skrá": "2026-12-31_opnun.json",
+   "dagur": "2026-12-31",
+   "gluggi": "opnun",
+   "asof": "2026-12-31 09:30",
+   "samtals": -2394.98
+  },
   {
    "skrá": "2026-12-30_lok.json",
    "dagur": "2026-12-30",
