@@ -880,5 +880,19 @@
    4.85,
    4.86
   ]
+ },
+ {
+  "dagur": "2026-12-31",
+  "mikilvægi": 1,
+  "titill": "SPY −1,4%",
+  "texti": "SPY −1,4%",
+  "nánar": "",
+  "hlutar": [
+   "SPY −1,4%"
+  ],
+  "tenglar": [],
+  "spy": -1.4,
+  "d2y": null,
+  "y2": null
  }
 ]
